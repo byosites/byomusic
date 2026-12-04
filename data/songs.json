@@ -1,1 +1,29 @@
-{}
+[
+  {
+    "id": "song_1796413720099_v27ex",
+    "title": "Y",
+    "artist": "Y",
+    "genre": "Amapiano",
+    "releaseDate": "",
+    "bio": "",
+    "lyrics": "",
+    "credits": "",
+    "composer": "",
+    "isrc": "",
+    "explicit": "no",
+    "paid": false,
+    "sell": false,
+    "featured": false,
+    "price": 0,
+    "audio": "music/songs/song_1796413720099_v27ex_1785594488_MAMA_feat._Nicki_Minaj__Kanye_WestMP3_160K.mp3",
+    "img": "music/covers/song_1796413720099_v27ex_174153.jpg",
+    "audioUrl": "music/songs/song_1796413720099_v27ex_1785594488_MAMA_feat._Nicki_Minaj__Kanye_WestMP3_160K.mp3",
+    "cover": "music/covers/song_1796413720099_v27ex_174153.jpg",
+    "suspended": false,
+    "referredBy": "",
+    "createdAt": 1796413734113,
+    "compressed": false,
+    "origSize": 3880156,
+    "finalSize": 3880156
+  }
+]

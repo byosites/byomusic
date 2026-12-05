@@ -194,7 +194,6 @@ import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmai
 import {getFirestore,doc,setDoc,updateDoc,deleteDoc,collection,addDoc,getDocs,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBeJwgHaGbUJNvki5Uu5iTrHvybwkGeBcw",authDomain:"byomusic-cf50c.firebaseapp.com",projectId:"byomusic-cf50c",storageBucket:"byomusic-cf50c.firebasestorage.app",messagingSenderId:"988323942811",appId:"1:988323942811:web:7315895722f8eea7a8d13e"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-window.__byoStarted=true; window.__byoLoaded=false;
 setPersistence(auth,browserLocalPersistence).catch(()=>{});
 const $=id=>document.getElementById(id),GH_RAW="https://raw.githubusercontent.com/byosites/byomusic/main",GH_DATA=GH_RAW+"/data",GH_API="https://api.github.com/repos/byosites/byomusic/contents/data";
 const KEY="byomusic_songs_v2_final",RECENTKEY="byomusic_recent_v1",LIKEDKEY="byomusic_liked_local_v1",OWNEDKEY="byomusic_owned_v1";
@@ -439,11 +438,9 @@ function applyDeletedFilter(){
 }
 async function loadDeletedSongs(){
   try{
-    // 5s max - if Firestore is slow/offline, do NOT block songs. Return quickly.
-    let timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error("deleted_songs timeout")),5000));
-    let snap=await Promise.race([getDocs(collection(db,"deleted_songs")), timeout]);
+    let snap=await getDocs(collection(db,"deleted_songs"));
     snap.forEach(d=>{ let v=d.data(); let id=v.songId||d.id; if(id) deletedSongs.add(String(id)); });
-  }catch(e){ console.log("deleted_songs load failed / timed out - songs will still load",e.message); }
+  }catch(e){ console.log("deleted_songs load failed",e); }
   applyDeletedFilter();
 }
 function startDeletedListener(){
@@ -464,97 +461,13 @@ function startDeletedListener(){
     }
   },(e)=>{ console.log("deleted listener error",e); });
 }
-// ===== CONNECTING FIX - NEVER HANG ON "Connecting..." =====
-// WHY it stayed on "Connecting..." before:
-// 1. loadData did: await loadDeletedSongs() FIRST. If Firestore was slow/offline/blocked,
-//    getDocs() hung / retried forever and songs NEVER loaded - status never left "Connecting...".
-// 2. fetchJSON tried GitHub API FIRST. API is slow, rate-limited (60/hr unauthenticated), and
-//    5 files x API at once can hit 403 / hang. Raw CDN is fast - it must be FIRST.
-// 3. fetch() has NO timeout by default. If raw / API hangs on slow mobile data (Zimbabwe),
-//    Promise.all() never resolves, catch never runs, status stays "Connecting..." forever.
-// 4. No cached songs were shown while waiting - blank screen + "Connecting..." even though
-//    localStorage already had songs.
-// FIX: cache-first + raw-first + timeout on EVERY fetch + overall timeout + never await Firestore.
-// - Show saved songs INSTANTLY, then update in background.
-// - Every fetch has 7s AbortController timeout.
-// - Try Raw -> Pages.dev -> API (raw is fastest, API is last resort).
-// - loadData has 15s overall timeout. If it times out, keep cached songs and show "Offline - Tap to Retry".
-// - Status is tappable to Retry. Auto-retries when phone goes back online.
-async function fetchWithTimeout(url, opts, ms){
-  let ctrl=new AbortController();
-  let t=setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, ms||7000);
-  try{
-    let r=await fetch(url, {...(opts||{}), signal:ctrl.signal, cache:"no-store"});
-    return r;
-  } finally { clearTimeout(t); }
-}
 async function fetchJSON(file){
-  // 1) RAW - fastest CDN, try first, 7s timeout
-  try{
-    let r=await fetchWithTimeout(`${GH_DATA}/${file}?t=${Date.now()}`, {}, 7000);
-    if(r.ok){ let t=await r.text(); if(t.trim() && !t.trim().startsWith("<") && !t.trim().startsWith("<!")){ try{ return JSON.parse(t); }catch(e){} } }
-  }catch(e){ console.log("raw failed", file, e.message); }
-  // 2) PAGES.DEV - Cloudflare deploy, also fast, 7s timeout
-  try{
-    let r2=await fetchWithTimeout(`https://byomusic.pages.dev/data/${file}?t=${Date.now()}`, {}, 7000);
-    if(r2.ok){ let t2=await r2.text(); if(t2.trim() && !t2.trim().startsWith("<")){ try{ return JSON.parse(t2); }catch(e){} } }
-  }catch(e){ console.log("pages failed", file, e.message); }
-  // 3) GITHUB API - fresh (no CDN cache) but slow + rate-limited, LAST resort, 8s timeout
-  try{
-    let r3=await fetchWithTimeout(`${GH_API}/${file}?ref=main&t=${Date.now()}`, {headers:{Accept:"application/vnd.github+json"}}, 8000);
-    if(r3.ok){ let j=await r3.json(); if(j.content){ return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,""))))); } }
-    else if(r3.status===403){ console.log("GitHub API rate-limited for", file, "- using raw/pages instead"); }
-  }catch(e){ console.log("api failed", file, e.message); }
+  // Try GitHub API FIRST - fresh, no CDN cache. Raw is cached ~5 min and caused deleted songs to reappear.
+  try{let r2=await fetch(`${GH_API}/${file}?ref=main&t=${Date.now()}`,{headers:{Accept:"application/vnd.github+json"},cache:"no-store"});if(r2.ok){let j=await r2.json();if(j.content){return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,"")))));}}}catch(e){}
+  try{let r=await fetch(`${GH_DATA}/${file}?t=${Date.now()}`,{cache:"no-store"});if(r.ok){let t=await r.text();if(t.trim() && !t.trim().startsWith("<"))return JSON.parse(t);}}catch(e){}
   return null;
 }
-async function loadData(){
-  // CACHE FIRST - show saved songs INSTANTLY, never blank + "Connecting..."
-  let cached=[];
-  try{ cached=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ cached=[]; }
-  if(cached.length){
-    try{
-      songs=normalizeSongsList(cached);
-      applyDeletedFilter();
-      // Render cached immediately so user sees music even if network is dead
-      renderAll(); renderReels(); renderAlbums(); renderHomeAlbums(); renderPurchases();
-      let st=$("status");
-      if(st){ st.textContent=`Showing ${songs.length} saved songs • Updating...`; st.style.cursor="pointer"; st.title="Tap to retry"; st.onclick=()=>{ loadData(); }; }
-    }catch(e){}
-  } else {
-    let st=$("status");
-    if(st){ st.textContent="Connecting..."; st.style.cursor="pointer"; st.onclick=()=>{ loadData(); }; }
-  }
-  // Firestore deleted_songs in BACKGROUND - NEVER await it before loading songs
-  loadDeletedSongs().catch(()=>{});
-  try{ startDeletedListener(); }catch(e){}
-  try{
-    // OVERALL 15s timeout - if network hangs, we fall to catch and keep cached songs
-    let fetchPromise=Promise.all([fetchJSON("songs.json"),fetchJSON("artists.json"),fetchJSON("ads.json"),fetchJSON("reels.json"),fetchJSON("albums.json")]);
-    let timeoutPromise=new Promise((_,rej)=>setTimeout(()=>rej(new Error("Load timed out after 15s - slow network")),15000));
-    let [s,a,ads,r,al]=await Promise.race([fetchPromise, timeoutPromise]);
-    // If a file failed (null), KEEP what we had - do NOT wipe songs to empty
-    if(s){ let fresh=normalizeSongsList(s); if(fresh.length){ songs=fresh; } else if(!songs.length){ /* keep cached */ } }
-    applyDeletedFilter();
-    artists=Array.isArray(a)?a:(a&&Array.isArray(a.artists)?a.artists:artists||[]);
-    reels=normalizeReelsList(r); if(!reels.length && !r){ /* keep old reels */ }
-    albums=normalizeAlbumsList(al); if(!albums.length && !al){ /* keep old albums */ }
-    if(ads){let list=ads.shopAds||(Array.isArray(ads)?ads:[]),active=list.find(x=>!x.expires||Date.now()<x.expires);if(active){$("shopAdLink").textContent="📢 "+(active.name||"Advertise")+" — Tap to visit";$("shopAdLink").href=active.link||"https://wa.me/263789706161"}}
-    if(songs.length) try{ localStorage.setItem(KEY,JSON.stringify(songs)); }catch(e){}
-    let st=$("status");
-    window.__byoLoaded=true; if(st){ st.textContent=`✅ Connected - ${songs.length} songs · ${artists.length} artists · ${reels.length} reels · ${albums.length} albums ${isVip?"• 👑 VIP":""}`; st.style.cursor="pointer"; st.onclick=()=>{ loadData(); }; }
-    renderAll();renderReels();renderAlbums();renderHomeAlbums();renderPurchases();loadInteractions().catch(()=>{});loadFollowCounts().catch(()=>{});
-  }catch(e){
-    console.error("loadData failed - showing cached",e);
-    let st=$("status");
-    if(songs.length){
-      if(st){ st.textContent=`⚠️ Offline - showing ${songs.length} saved songs • Tap here to Retry`; st.style.cursor="pointer"; st.style.color="#ffcf33"; st.onclick=()=>{ loadData(); }; }
-      renderAll(); renderReels(); renderAlbums(); renderHomeAlbums(); renderPurchases();
-    } else {
-      if(st){ st.textContent=`❌ No connection - Check data / WiFi, then Tap here to Retry`; st.style.cursor="pointer"; st.style.color="#ff9ba5"; st.onclick=()=>{ loadData(); }; }
-      if($("grid")) $("grid").innerHTML=`<div class="empty">❌ No connection<br>Check data / WiFi, then <button class="btn gold" onclick="loadData()">Tap to Retry</button><br><br><span style="font-size:11px">If you visited before, saved songs should show after reload.</span></div>`;
-    }
-  }
-}
+async function loadData(){try{$("status").textContent="Connecting…";await loadDeletedSongs();startDeletedListener();let [s,a,ads,r,al]=await Promise.all([fetchJSON("songs.json"),fetchJSON("artists.json"),fetchJSON("ads.json"),fetchJSON("reels.json"),fetchJSON("albums.json")]);songs=normalizeSongsList(s);if(!songs.length)songs=JSON.parse(localStorage.getItem(KEY)||"[]");applyDeletedFilter();artists=Array.isArray(a)?a:(a&&Array.isArray(a.artists)?a.artists:[]);reels=normalizeReelsList(r);albums=normalizeAlbumsList(al);if(ads){let list=ads.shopAds||(Array.isArray(ads)?ads:[]),active=list.find(x=>!x.expires||Date.now()<x.expires);if(active){$("shopAdLink").textContent="📢 "+(active.name||"Advertise")+" — Tap to visit";$("shopAdLink").href=active.link||"https://wa.me/263789706161"}}if(songs.length) localStorage.setItem(KEY,JSON.stringify(songs));$("status").textContent=`✅ Connected - ${songs.length} songs · ${artists.length} artists · ${reels.length} reels · ${albums.length} albums ${isVip?"• 👑 VIP":""}`;renderAll();renderReels();renderAlbums();renderHomeAlbums();renderPurchases();loadInteractions().catch(()=>{});loadFollowCounts().catch(()=>{});}catch(e){$("status").textContent="Load error: "+e.message+" - Tap Retry";console.error(e);}}
 window.retryReels=async()=>{$("reelDebug").textContent="Retrying…";await loadData();toast("Retried");};
 async function loadInteractions(){try{let [ls,rs,cs]=await Promise.all([getDocs(collection(db,"likes")),getDocs(collection(db,"ratings")),getDocs(collection(db,"comments"))]);likeCounts={};ratings={};comments={};myRatings={};ls.forEach(d=>{let v=d.data();if(!v.songId)return;likeCounts[v.songId]=(likeCounts[v.songId]||0)+1;if(user&&v.uid===user.uid)liked.add(v.songId)});rs.forEach(d=>{let v=d.data();if(!v.songId)return;(ratings[v.songId]??=[]).push(Number(v.rating||0));if(user&&v.uid===user.uid)myRatings[v.songId]=Number(v.rating)});cs.forEach(d=>{let v=d.data();if(!v.songId)return;(comments[v.songId]??=[]).push({id:d.id,...v})});Object.values(comments).forEach(a=>a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0)));saveLocal();}catch(e){console.log("interactions offline",e);}}
 function avg(s){let a=ratings[s.id]||Object.values(s.ratings||{}).map(Number);return a.length?a.reduce((x,y)=>x+y,0)/a.length:0}
@@ -697,122 +610,7 @@ window.dismissPWA=()=>{$("pwaBanner").classList.remove("show");};
 (function(){let a=$("audio");if(!a)return;a.addEventListener("timeupdate",()=>{if(!a.duration)return;if(!isSeeking){let p=Math.floor((a.currentTime/a.duration)*1000);$("seek").value=p;$("fullSeek").value=p;} $("elapsed").textContent=fmt(a.currentTime);$("fullElapsed").textContent=fmt(a.currentTime);$("duration").textContent=fmt(a.duration);$("fullDuration").textContent=fmt(a.duration);if(previewMode&&previewSongId===current?.id&&a.currentTime>=PREVIEW_SECONDS){a.pause();a.currentTime=0;stopPreview();toast("Preview ended - Go VIP $2 to unlock full");}});a.addEventListener("ended",()=>{if(repeat){a.currentTime=0;a.play();return;}next();});})();
 initPlayerDrag();
 loadData();
-// If still stuck on Connecting after 10s, force show cached + retry - never leave it hanging
-setTimeout(()=>{let st=$("status");if(st&&(st.textContent.includes("Connecting")||st.textContent.includes("Updating"))){ if(songs.length){ st.textContent=`⚠️ Slow network - showing ${songs.length} saved songs • Tap here to Retry`; st.style.cursor="pointer"; st.onclick=()=>{ loadData(); }; } else { st.textContent="❌ Still no connection - Tap here to Retry"; st.style.cursor="pointer"; st.onclick=()=>{ loadData(); }; } }},10000);
-// Auto-retry when phone goes back online
-window.addEventListener("online",()=>{ let st=$("status"); if(st && (st.textContent.includes("Offline")||st.textContent.includes("No connection")||st.textContent.includes("Still"))) loadData(); });
-// Expose loadData for Retry buttons in HTML (it was module-scoped before, now global for onclick)
-window.loadData=loadData;
-window.retryLoad=loadData;
-</script>
-
-<script>
-// ===== FALLBACK - SONGS WORK EVEN IF FIREBASE IS BLOCKED =====
-// WHY screenshot showed "Firebase blocked" and NO songs:
-// You are previewing in Spck Editor ("Preview - 100% Zoom" in screenshot).
-// That preview WebView blocks https://www.gstatic.com/firebasejs imports.
-// The WHOLE page was inside <script type="module"> with Firebase imports at the TOP.
-// If ONE import fails, the WHOLE module dies - loadData() never runs, no songs, status never changes.
-// The watchdog then correctly said "Firebase blocked", but it also wiped the grid.
-// FIX: This PLAIN script (no Firebase, no module) always runs, even if Firebase fails.
-// After 4s, if the module hasn't loaded songs, it loads songs.json DIRECTLY from GitHub
-// (raw -> pages.dev -> API) and renders them in Guest Mode. Sign-in / likes need Firebase,
-// but songs + play WORK without it. On real https://byomusic.pages.dev Firebase works,
-// so the module will win and this fallback just stays quiet.
-window.__fallbackSongs=[];
-window.__fallbackLoaded=false;
-function fbGh(p){ if(!p) return "music/profile.png"; if(/^https?:\/\//i.test(p)) return p; return "https://raw.githubusercontent.com/byosites/byomusic/main/"+String(p).replace(/^\/+/,""); }
-function fbEsc(s){ return String(s??"").replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-async function fbFetch(url, ms){
-  var ctrl=new AbortController(); var t=setTimeout(function(){ try{ctrl.abort();}catch(e){} }, ms||7000);
-  try{ var r=await fetch(url,{signal:ctrl.signal,cache:"no-store"}); return r; } finally{ clearTimeout(t); }
-}
-async function fbFetchJSON(file){
-  // Raw first (fast), Pages second, API last
-  try{ var r=await fbFetch("https://raw.githubusercontent.com/byosites/byomusic/main/data/"+file+"?t="+Date.now(),7000); if(r.ok){ var t=await r.text(); if(t.trim() && t.trim().charAt(0)!=="<") return JSON.parse(t); } }catch(e){}
-  try{ var r2=await fbFetch("https://byomusic.pages.dev/data/"+file+"?t="+Date.now(),7000); if(r2.ok){ var t2=await r2.text(); if(t2.trim() && t2.trim().charAt(0)!=="<") return JSON.parse(t2); } }catch(e){}
-  try{ var r3=await fbFetch("https://api.github.com/repos/byosites/byomusic/contents/data/"+file+"?ref=main&t="+Date.now(),8000); if(r3.ok){ var j=await r3.json(); if(j.content) return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,""))))); } }catch(e){}
-  return null;
-}
-window.fbPlay=function(id){
-  try{
-    var s=(window.__fallbackSongs||[]).find(function(x){ return String(x.id)===String(decodeURIComponent(id)); });
-    if(!s) return;
-    var a=document.getElementById("audio"); if(!a) return;
-    a.src=fbGh(s.audio||s.audioUrl||""); a.play().catch(function(){});
-    var pl=document.getElementById("player"); if(pl) pl.style.display="block";
-    var t=document.getElementById("pTitle"); if(t) t.textContent=s.title||"";
-    var ar=document.getElementById("pArtist"); if(ar) ar.textContent=s.artist||"";
-    var img=document.getElementById("pImg"); if(img) img.src=fbGh(s.cover||s.image||"");
-    var pb=document.getElementById("playBtn"); if(pb) pb.textContent="⏸";
-    var mb=document.getElementById("miniBubble"); if(mb) mb.style.display="none";
-  }catch(e){}
-};
-async function fallbackLoadSongs(){
-  // If module already started AND loaded, do nothing - module owns the page
-  if(window.__byoLoaded) return;
-  // If module started but is still loading (slow network), give it 4s, then check again
-  // If module NEVER started (Firebase blocked in Spck preview / ad-blocker), load songs now
-  try{
-    var st=document.getElementById("status");
-    var grid=document.getElementById("grid");
-    // Don't run if module already rendered songs
-    if(grid && grid.innerHTML && grid.innerHTML.indexOf("songcard")!==-1 && window.__byoStarted) return;
-    var data=await fbFetchJSON("songs.json");
-    var list=Array.isArray(data)?data:(data&&Array.isArray(data.songs)?data.songs:[]);
-    if(!list.length){
-      // Try cached songs from localStorage - Spck preview may have them
-      try{ var cached=JSON.parse(localStorage.getItem("byomusic_songs_v2_final")||"[]"); if(cached.length) list=cached; }catch(e){}
-    }
-    if(!list.length) return; // still nothing - watchdog below will show Reload
-    list=list.filter(function(s){ return !s.suspended; });
-    window.__fallbackSongs=list;
-    window.__fallbackLoaded=true;
-    try{ localStorage.setItem("byomusic_songs_v2_final", JSON.stringify(list)); }catch(e){}
-    var card=function(s){
-      var cover=fbGh(s.cover||s.image||"music/profile.png");
-      var paid=!!(s&&(s.sell||s.paid));
-      return '<div class="songcard"><div class="coverwrap"><img class="cover" src="'+cover+'" onerror="this.src=\'music/profile.png\'" onclick="fbPlay(\''+encodeURIComponent(s.id)+'\')"><button class="playoverlay" onclick="fbPlay(\''+encodeURIComponent(s.id)+'\')">▶</button></div><h3>'+fbEsc(s.title||"Untitled")+'</h3><div class="artistname">'+fbEsc(s.artist||"Unknown")+'</div><div class="songmeta"><span>⭐ '+(s.rating||"")+' • '+(s.genre||"")+'</span><span class="badge '+(paid?"paid":"free")+'">'+(paid?("$"+(s.price||1)):"FREE")+'</span></div><div class="card-actions"><button class="btn gold" onclick="fbPlay(\''+encodeURIComponent(s.id)+'\')">▶ Play</button></div></div>';
-    };
-    if(grid) grid.innerHTML=list.map(card).join("")||'<div class="empty">No songs yet</div>';
-    var top=document.getElementById("topGrid"); if(top) top.innerHTML=list.slice(0,8).map(card).join("");
-    var browse=document.getElementById("browseSub"); if(browse) browse.textContent=list.length+" tracks found (Guest Mode)";
-    if(st){ st.textContent="✅ Guest Mode - "+list.length+" songs (Firebase offline in preview - Sign-in needs internet) • Tap to Retry"; st.style.cursor="pointer"; st.style.color="#ffcf33"; st.onclick=function(){ if(window.loadData) window.loadData(); else location.reload(); }; }
-  }catch(e){ console.log("fallback failed", e); }
-}
-// Run fallback after 4s if module hasn't loaded - this makes Spck preview WORK
-setTimeout(fallbackLoadSongs, 4000);
-// Also run again after 9s if still no songs and module still dead
-setTimeout(function(){ if(!window.__byoLoaded && !window.__fallbackLoaded) fallbackLoadSongs(); }, 9000);
-</script>
-<script>
-// WATCHDOG - fixed: NEVER wipe songs, NEVER lie about "blocked" if fallback loaded
-setTimeout(function(){
-  try{
-    var st=document.getElementById("status");
-    if(!st) return;
-    // If fallback already loaded songs, we are WORKING - don't show "blocked" error
-    if(window.__fallbackLoaded){
-      if(st.textContent.indexOf("Guest Mode")!==-1) return;
-      st.textContent="✅ Guest Mode - "+(window.__fallbackSongs||[]).length+" songs (Firebase offline in preview - Sign-in needs internet)";
-      st.style.color="#ffcf33";
-      return;
-    }
-    if(!window.__byoStarted && !window.__byoLoaded){
-      // Module never started AND fallback found no songs = real no-connection
-      st.textContent="❌ No connection - Check data / WiFi, disable VPN / ad-blocker, Tap here to Reload";
-      st.style.cursor="pointer"; st.style.color="#ff9ba5";
-      st.onclick=function(){ location.reload(); };
-      var g=document.getElementById("grid");
-      // Only show error if grid is still empty / no songcards - don't wipe fallback songs
-      if(g && g.innerHTML.indexOf("songcard")===-1) g.innerHTML='<div class="empty">❌ Could not load - No data / Firebase blocked in this preview<br>1. Turn on Data / WiFi<br>2. Open the REAL site: <b>byomusic.pages.dev</b> in Chrome (not Spck preview)<br>3. Disable VPN / ad-blocker<br><button class="btn gold" onclick="location.reload()">Tap to Reload</button></div>';
-    } else if(!window.__byoLoaded && (st.textContent.indexOf("Connecting")!==-1 || st.textContent.indexOf("Updating")!==-1)){
-      st.textContent="⚠️ Still connecting - Tap here to Retry";
-      st.style.cursor="pointer";
-      st.onclick=function(){ if(window.loadData) window.loadData(); else location.reload(); };
-    }
-  }catch(e){}
-},12000);
+setTimeout(()=>{let st=$("status");if(st&&st.textContent.includes("Connecting")){st.textContent="Still connecting... Check data connection, then tap Retry";}},8000);
 </script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
 </html>

@@ -21,6 +21,27 @@
 :where(code, pre, kbd, samp) {
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
+</style><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
 </style>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -173,19 +194,20 @@ import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmai
 import {getFirestore,doc,setDoc,updateDoc,deleteDoc,collection,addDoc,getDocs,query,where,onSnapshot} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyBeJwgHaGbUJNvki5Uu5iTrHvybwkGeBcw",authDomain:"byomusic-cf50c.firebaseapp.com",projectId:"byomusic-cf50c",storageBucket:"byomusic-cf50c.firebasestorage.app",messagingSenderId:"988323942811",appId:"1:988323942811:web:7315895722f8eea7a8d13e"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+window.__byoStarted=true; window.__byoLoaded=false;
 setPersistence(auth,browserLocalPersistence).catch(()=>{});
-const $=id=>document.getElementById(id),GH_RAW="https://raw.githubusercontent.com/byosites/-BYOMusic/main",GH_DATA=GH_RAW+"/data",GH_API="https://api.github.com/repos/byosites/-BYOMusic/contents/data";
+const $=id=>document.getElementById(id),GH_RAW="https://raw.githubusercontent.com/byosites/byomusic/main",GH_DATA=GH_RAW+"/data",GH_API="https://api.github.com/repos/byosites/byomusic/contents/data";
 const KEY="byomusic_songs_v2_final",RECENTKEY="byomusic_recent_v1",LIKEDKEY="byomusic_liked_local_v1",OWNEDKEY="byomusic_owned_v1";
 function playlistKey(){return user?"byomusic_playlists_"+user.uid:"byomusic_playlists_guest";}
 function likedKey(){return user?LIKEDKEY+"_"+user.uid:LIKEDKEY+"_guest";}
 function recentKey(){return user?RECENTKEY+"_"+user.uid:RECENTKEY+"_guest";}
 function getDeviceId(){let d=localStorage.getItem("byo_device_id");if(!d){d="dev_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,10);localStorage.setItem("byo_device_id",d);}return d;}
-const DEVICE_ID=getDeviceId();let deviceUnsub=null,deviceTakeover=false,isForceLoggingOut=false;
+const DEVICE_ID=getDeviceId();let deviceUnsub=null,deviceUnsub2=null,deviceTakeover=false,isForceLoggingOut=false,deviceFirstLoad=true;
 let user=null,songs=[],artists=[],reels=[],albums=[],filter="all",albumFilter="all",queue=[],qi=-1,current=null,shuffle=false,repeat=false,currentArtist=null,authMode="signin",reelFilter="all",reelObserver=null,currentAlbum=null;
 let liked=new Set(),playlists=[],recent=[],owned=new Set(),likeCounts={},ratings={},comments={},myRatings={},artistFollows=new Set(),reelLikes=new Set(JSON.parse(localStorage.getItem("byo_reel_likes")||"[]"));
 let followCounts={},followersMap={},myFollowingDetails=[];
 const fmtCount=n=>n>=1000000?(n/1000000).toFixed(1)+"M":n>=1000?(n/1000).toFixed(1)+"K":String(n||0);
-// ===== PREMIUM / VIP / TIPS - UNCHANGED SETUP, Firestore only =====
+// ===== PREMIUM / VIP / TIPS =====
 const VIP_PRICE=2, VIP_DAYS=30, ECOCASH_NUMBER="0789706161", ECOCASH_NAME="Philip Mbewe";
 let isVip=false, vipExpires=0, vipPlan="", myTips=[], allTips=[];
 function checkVip(){ if(!user) return false; if(vipExpires && Date.now()<vipExpires){ isVip=true; return true; } isVip=false; return false; }
@@ -251,8 +273,8 @@ window.setCrossfade=v=>{crossfadeSec=parseFloat(v);localStorage.setItem("byo_cro
 function liquidFadeIn(){if(!audioCtx||!liquidGain)return;let t=audioCtx.currentTime;liquidGain.gain.cancelScheduledValues(t);liquidGain.gain.setValueAtTime(0.0001,t);liquidGain.gain.exponentialRampToValueAtTime(1,t+Math.max(0.15,crossfadeSec));}
 function drawViz(){let c=$("viz");if(!c||!liquidAnalyser)return;let ctx=c.getContext("2d");let data=new Uint8Array(liquidAnalyser.frequencyBinCount);function frame(){if(!liquidAnalyser)return;requestAnimationFrame(frame);liquidAnalyser.getByteFrequencyData(data);ctx.clearRect(0,0,c.width,c.height);let w=c.width/data.length;for(let i=0;i<data.length;i++){let h=(data[i]/255)*c.height;ctx.fillStyle="#ffcf33";ctx.beginPath();ctx.roundRect(i*w,c.height-Math.max(2,h),w*0.7,Math.max(2,h),4);ctx.fill();}}frame();}
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function ghAsset(p){if(!p)return"";if(/^https?:\/\//i.test(p))return encodeURI(p);return GH_RAW+"/"+encodeURI(String(p).replace(/^\/+/,"")).replace(/%2F/g,"/");}
-function directAsset(p){if(!p)return"";if(/^https?:\/\//i.test(p))return p;return ghAsset(p);}
+function ghAsset(p){if(!p)return"";if(/^https?:\\/\\//i.test(p))return encodeURI(p);return GH_RAW+"/"+encodeURI(String(p).replace(/^\\/+/,"")).replace(/%2F/g,"/");}
+function directAsset(p){if(!p)return"";if(/^https?:\\/\\//i.test(p))return p;return ghAsset(p);}
 const fmt=n=>!Number.isFinite(Number(n))?"0:00":Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
 function toast(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$("toast").style.display="none",3200)}
 async function saveLocal(){
@@ -279,17 +301,79 @@ async function loadPrivateData(){
   }
   renderPlaylists();renderLiked();renderRecent();
 }
-function stopDeviceListener(){if(deviceUnsub){try{deviceUnsub();}catch(e){}deviceUnsub=null;}}
+// ===== ONE DEVICE - INSTANT KICK, NO WARNING - v19 =====
+// RULE: 1 account = 1 deviceId. Second device OVERWRITES deviceId -> first device onSnapshot fires -> instantKick().
+// NO confirm(), NO alert(), NO modal, NO toast on kick. Silent.
+// Admin Kick does same: admin sets deviceId = "kicked_by_admin_..." -> instantKick().
+// KEEP byo_device_id forever - do NOT delete it on kick/logout, or device identity changes.
+function stopDeviceListener(){ if(deviceUnsub){try{deviceUnsub();}catch(e){} deviceUnsub=null;} if(deviceUnsub2){try{deviceUnsub2();}catch(e){} deviceUnsub2=null;} }
+async function claimDevice(uid){
+  if(!uid) return DEVICE_ID;
+  // Take over instantly - this kicks the other device
+  try{ await setDoc(doc(db,"users",uid),{deviceId:DEVICE_ID,deviceName:navigator.userAgent.slice(0,120),deviceLastSeen:Date.now(),deviceTakenOverAt:Date.now()},{merge:true}); }catch(e){}
+  try{ await setDoc(doc(db,"device_sessions",uid),{activeDeviceId:DEVICE_ID,lastSeen:Date.now(),uid:uid},{merge:true}); }catch(e){}
+  return DEVICE_ID;
+}
 function startDeviceListener(){
   stopDeviceListener();
   if(!user) return;
+  deviceFirstLoad=true;
+  // Watch users/{uid}
   deviceUnsub=onSnapshot(doc(db,"users",user.uid),(snap)=>{
     if(isForceLoggingOut||deviceTakeover) return;
-    let v=snap.data();
-    if(v&&v.deviceId&&v.deviceId!==DEVICE_ID){ forceLogoutSilent(); }
-    if(v&&v.vipUntil){ if(Date.now()<v.vipUntil){ isVip=true; vipExpires=v.vipUntil; updateVipUI(); renderAll(); } else if(isVip){ isVip=false; vipExpires=0; updateVipUI(); renderAll(); } }
+    if(!snap.exists()) return;
+    let v=snap.data()||{};
+    if(deviceFirstLoad){ deviceFirstLoad=false; 
+      // If we just logged in, our claimDevice already set deviceId to ours. If it is NOT ours on first load, someone else claimed - kick instantly too.
+      if(v.deviceId && v.deviceId!==DEVICE_ID && !String(v.deviceId).startsWith("kicked_by_admin_")){ /* will be handled on next change, but also kick now if suspended/kicked */ }
+      if(v.suspended===true) { instantKick(); return; }
+      if(v.deviceId && String(v.deviceId).startsWith("kicked_by_admin_")){ instantKick(); return; }
+      return;
+    }
+    if(v.deviceId && v.deviceId!==DEVICE_ID){ instantKick(); return; }
+    if(v.suspended===true){ instantKick(); return; }
+    if(v.kickedAt && v.kickedBy==="admin"){ instantKick(); return; }
+    if(v.vipUntil){ if(Date.now()<v.vipUntil){ isVip=true; vipExpires=v.vipUntil; updateVipUI(); renderAll(); } else if(isVip){ isVip=false; vipExpires=0; updateVipUI(); renderAll(); } }
   },(e)=>{console.log("device listener error",e);});
+  // Watch device_sessions/{uid} - second source of truth, double safety
+  deviceUnsub2=onSnapshot(doc(db,"device_sessions",user.uid),(snap)=>{
+    if(isForceLoggingOut||deviceTakeover) return;
+    if(!snap.exists()) return;
+    let v=snap.data()||{};
+    if(v.activeDeviceId && v.activeDeviceId!==DEVICE_ID){ instantKick(); }
+  },()=>{});
 }
+// Heartbeat - keep this device alive without changing deviceId (so it does NOT trigger kick on itself)
+setInterval(async()=>{
+  if(!user || isForceLoggingOut) return;
+  try{ await setDoc(doc(db,"users",user.uid),{deviceLastSeen:Date.now()},{merge:true}); }catch(e){}
+},60000);
+function instantKick(){
+  if(isForceLoggingOut) return;
+  isForceLoggingOut=true;
+  stopDeviceListener();
+  deviceTakeover=true;
+  owned.clear();playlists=[];liked=new Set();recent=[];artistFollows=new Set();queue=[];qi=-1;current=null; isVip=false; vipExpires=0;
+  try{let a=$("audio");if(a){a.pause();a.removeAttribute("src");a.load();}}catch(e){}
+  try{$("player").style.display="none";}catch(e){}
+  try{$("miniBubble").style.display="none";}catch(e){}
+  try{$("fullPlayer").classList.remove("show");}catch(e){}
+  try{closeModal();}catch(e){}
+  try{sessionStorage.clear();}catch(e){}
+  try{localStorage.removeItem("byomusic_session");localStorage.removeItem("byomusic_user");}catch(e){}
+  // DO NOT delete byo_device_id - stable device id must survive kick
+  signOut(auth).catch(()=>{}).finally(()=>{
+    user=null;
+    try{updateAuthUI();}catch(e){}
+    try{renderAll();renderPurchases();renderPlaylists();renderLiked();renderRecent();navigate('home');}catch(e){}
+    // NO toast, NO alert, NO modal - silent kick as requested
+    setTimeout(()=>{isForceLoggingOut=false;deviceTakeover=false;},2000);
+  });
+}
+function forceLogoutSilent(){ instantKick(); }
+// Back-compat: old code called showDeviceTakeover() - now it instantly claims, no modal
+window.showDeviceTakeover=()=>{ if(!user) return; claimDevice(user.uid); };
+window.takeOverDevice=async()=>{ if(!user) return; deviceTakeover=true; await claimDevice(user.uid); try{await loadPremium();await loadPrivateData();await loadInteractions();await loadOwned();await loadFollowCounts();}catch(e){} startDeviceListener(); renderAll(); setTimeout(()=>{deviceTakeover=false;},1500); };
 function openModal(html){$("modalContent").innerHTML=html;$("modal").classList.add("show")}
 window.closeModal=()=>$("modal").classList.remove("show");
 window.navigate=page=>{document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));let el=$("view-"+page);if(el)el.classList.add("active");document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));window.scrollTo({top:0,behavior:"smooth"});if(page==="reels")renderReels();if(page==="albums")renderAlbums();if(page==="library")renderPlaylists();if(page==="liked")renderLiked();if(page==="playlists")renderPlaylists();if(page==="recent")renderRecent();if(page==="purchases")renderPurchases();if(page==="artists")renderArtists();if(page==="search")renderAll();try{history.replaceState(null,"","#"+page);}catch(e){}};
@@ -301,74 +385,10 @@ window.togglePass=()=>{let p=$("authPass");if(p)p.type=p.type==="password"?"text
 window.googleAuth=async()=>{try{let prov=new GoogleAuthProvider();let res=await signInWithPopup(auth,prov);await saveUserDoc(res.user);closeModal();toast("Welcome, "+(res.user.displayName||res.user.email));}catch(e){if($("authError"))$("authError").textContent=friendlyAuthError(e);}};
 window.forgotPassword=async()=>{let email=$("authEmail")?.value.trim();if(!email){if($("authError"))$("authError").textContent="Type your email first.";return;}try{await sendPasswordResetEmail(auth,email);if($("authError")){$("authError").style.color="#7df0b8";$("authError").textContent="Reset link sent to "+email;}}catch(e){if($("authError"))$("authError").textContent=friendlyAuthError(e);}};
 window.submitAuth=async mode=>{let btn=$("authSubmitBtn");if(btn){btn.textContent="Please wait…";btn.disabled=true;}try{let email=$("authEmail").value.trim(),pass=$("authPass").value;if(!email||!pass)throw{message:"Enter email and password."};if(pass.length<6)throw{code:"weak-password"};if(mode==="signup"){let name=$("authName").value.trim();if(!name)throw{message:"Enter display name."};let c=await createUserWithEmailAndPassword(auth,email,pass);try{await updateProfile(c.user,{displayName:name});}catch(_){}await saveUserDoc(c.user,name);}else{let c=await signInWithEmailAndPassword(auth,email,pass);await saveUserDoc(c.user);}closeModal();toast("Welcome to BYOMUSIC 🎵");}catch(e){if($("authError"))$("authError").textContent=friendlyAuthError(e);if(btn){btn.disabled=false;btn.textContent=mode==="signup"?"Create account →":"Sign In →";}}};
-async function saveUserDoc(u,name){if(!u)return;try{await setDoc(doc(db,"users",u.uid),{uid:u.uid,name:name||u.displayName||"",email:u.email||"",lastLogin:Date.now(),deviceId:DEVICE_ID,deviceName:navigator.userAgent.slice(0,120),deviceLastSeen:Date.now()},{merge:true});}catch(e){}}
-async function forceLogoutSilent(){
-  if(isForceLoggingOut) return;
-  isForceLoggingOut=true;
-  stopDeviceListener();
-  deviceTakeover=true;
-  owned.clear();playlists=[];liked=new Set();recent=[];artistFollows=new Set();queue=[];qi=-1;current=null; isVip=false; vipExpires=0;
-  try{let a=$("audio");if(a){a.pause();a.src="";}}catch(e){}
-  try{$("player").style.display="none";}catch(e){}
-  try{$("miniBubble").style.display="none";}catch(e){}
-  try{$("fullPlayer").classList.remove("show");}catch(e){}
-  try{closeModal();}catch(e){}
-  try{await signOut(auth);}catch(e){}
-  user=null;
-  updateAuthUI();renderAll();renderPurchases();renderPlaylists();renderLiked();renderRecent();navigate('home');
-  setTimeout(()=>{toast("Signed in on another device - this device was signed out");},400);
-  setTimeout(()=>{isForceLoggingOut=false;deviceTakeover=false;},2000);
-}
-window.showDeviceTakeover=()=>{
-  openModal(`<h2>📱 Already signed in elsewhere</h2><p class="muted">This account is active on another device.<br>1 account = 1 device.</p><p>Do you want to make <b>THIS</b> device the active one?</p><div style="display:grid;gap:8px"><button class="btn gold" style="width:100%" onclick="takeOverDevice()">✅ Yes - Use THIS device</button><button class="btn" style="width:100%" onclick="closeModal();doLogout()">Cancel - Sign out here</button></div><p class="muted" style="font-size:11px">The other device will be signed out.</p>`);
-};
-window.takeOverDevice=async()=>{if(!user)return;deviceTakeover=true;try{await setDoc(doc(db,"users",user.uid),{deviceId:DEVICE_ID,deviceName:navigator.userAgent.slice(0,120),deviceLastSeen:Date.now(),deviceTakenOverAt:Date.now()},{merge:true});}catch(e){}closeModal();toast("✅ This device is now the active device");await loadPremium();await loadPrivateData();await loadInteractions();await loadOwned();await loadFollowCounts();startDeviceListener();renderAll();setTimeout(()=>{deviceTakeover=false;},2000);};
-function isPaid(s){return !!(s&&(s.sell||s.paid));}
-function isOwned(s){ if(isVip) return true; return !s||!isPaid(s)||owned.has(s.id); }
-async function loadOwned(){if(!user)return;owned.clear();let fromCloud=new Set();try{let snap=await getDocs(query(collection(db,"purchases"),where("uid","==",user.uid)));snap.forEach(d=>{let v=d.data();if(v.songId)fromCloud.add(v.songId);});let snap2=await getDocs(query(collection(db,"codes"),where("usedBy","==",user.uid)));snap2.forEach(d=>{let v=d.data();if(v.songId)fromCloud.add(v.songId);});}catch(e){}if(fromCloud.size){fromCloud.forEach(id=>owned.add(id));saveOwnedLocal();}else{try{localStorage.removeItem(ownedKey());}catch(e){}}saveLocal();renderAll();renderPurchases();}
-window.playPreview=async(id)=>{id=decodeURIComponent(id);let s=songs.find(x=>x.id===id);if(!s)return;queue=[s];qi=0;await playCurrent(true);toast("Preview - Unlock to play full song");renderAll();};
-window.stopPreview=()=>{previewMode=false;previewSongId=null;let a=$("audio");if(a&&!a.paused){a.pause();$("playBtn").textContent="▶";$("fullPlayBtn").textContent="▶";}let l=$("previewLabel");if(l)l.style.display="none";};
-window.downloadSong=(id)=>{id=decodeURIComponent(id);let s=songs.find(x=>x.id===id);if(!s)return;if(!user){openAuth();toast("Sign in to download");return;}if(isPaid(s)&&!isOwned(s)){openSong(id);toast("🔒 Unlock this song to download - Go VIP $2 or enter code");return;}let a=document.createElement("a");a.href=directAsset(s.audio||s.audioUrl);a.download=(s.title||"song")+".mp3";a.target="_blank";document.body.appendChild(a);a.click();a.remove();toast("⬇ Downloading "+s.title+(isVip?" 👑 VIP":""));};
-function commentsFor(songId){return (comments[songId]||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}
-function commentsHTML(songId){
-  let list=commentsFor(songId);
-  let rows=list.length?list.map(c=>`<div class="comment-row"><div class="avatar">${esc((c.user||c.userName||"F")[0].toUpperCase())}</div><div class="cbody"><b>${esc(c.user||c.userName||"Fan")} ${c.isVip?" 👑":""}</b> <span class="ctime">${c.createdAt?new Date(c.createdAt).toLocaleDateString():""}</span><p>${esc(c.text||c.comment||"")}</p>${user&&c.uid===user.uid?`<button class="btn danger" style="padding:4px 8px;font-size:10px" onclick="deleteComment('${c.id}','${encodeURIComponent(songId)}')">Delete my comment</button>`:""}</div></div>`).join(""):'<p class="muted">No comments yet. Be the first!</p>';
-  return `<div style="margin-top:14px;text-align:left"><h3 style="margin:0">💬 Comments (${list.length})</h3><div id="commentsBox-${encodeURIComponent(songId)}">${rows}</div><div class="comment-box"><input id="commentInput-${encodeURIComponent(songId)}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter')postComment('${encodeURIComponent(songId)}')"><button class="btn gold" onclick="postComment('${encodeURIComponent(songId)}')">Post</button></div><p class="muted" style="font-size:11px">Be kind. No hate.</p></div>`;
-}
-window.postComment=async(songId)=>{
-  songId=decodeURIComponent(songId);
-  let input=document.getElementById("commentInput-"+encodeURIComponent(songId));
-  let text=(input?input.value:"").trim();
-  if(!text){toast("Write something first");return;}
-  if(!user){openAuth();toast("Sign in to comment");return;}
-  try{
-    let ref=await addDoc(collection(db,"comments"),{uid:user.uid,user:user.displayName||user.email||"Fan",userName:user.displayName||user.email||"Fan",songId,text,comment:text,createdAt:Date.now(),isVip:checkVip()});
-    (comments[songId]??=[]).push({id:ref.id,uid:user.uid,user:user.displayName||user.email||"Fan",userName:user.displayName||user.email||"Fan",songId,text,comment:text,createdAt:Date.now(),isVip:checkVip()});
-    if(input)input.value="";toast("✅ Comment posted 💬");
-    let box=document.getElementById("commentsBox-"+encodeURIComponent(songId));
-    if(box)box.innerHTML=commentsFor(songId).map(c=>`<div class="comment-row"><div class="avatar">${esc((c.user||c.userName||"F")[0].toUpperCase())}</div><div class="cbody"><b>${esc(c.user||c.userName||"Fan")} ${c.isVip?" 👑":""}</b><p>${esc(c.text||c.comment||"")}</p>${user&&c.uid===user.uid?`<button class="btn danger" style="padding:4px 8px;font-size:10px" onclick="deleteComment('${c.id}','${encodeURIComponent(songId)}')">Delete my comment</button>`:""}</div></div>`).join("");
-    renderAll();
-  }catch(e){toast("Comment failed: "+e.message);}
-};
-window.deleteComment=async(id,songId)=>{
-  songId=decodeURIComponent(songId||"");
-  if(!confirm("Delete your comment?"))return;
-  try{await deleteDoc(doc(db,"comments",id));if(comments[songId])comments[songId]=comments[songId].filter(c=>c.id!==id);toast("Comment deleted");let box=document.getElementById("commentsBox-"+encodeURIComponent(songId));if(box)box.innerHTML=commentsFor(songId).length?commentsFor(songId).map(c=>`<div class="comment-row"><div class="avatar">${esc((c.user||"F")[0].toUpperCase())}</div><div class="cbody"><b>${esc(c.user||"Fan")}</b><p>${esc(c.text||"")}</p></div></div>`).join(""):'<p class="muted">No comments yet.</p>';}catch(e){toast("Delete failed: "+e.message);}
-};
-window.postReelComment=async(reelId)=>{
-  let input=document.getElementById("reelCommentInput-"+reelId);
-  let text=(input?input.value:"").trim();
-  if(!text){toast("Write something first");return;}
-  if(!user){openAuth();toast("Sign in to comment");return;}
-  try{await addDoc(collection(db,"comments"),{uid:user.uid,user:user.displayName||user.email||"Fan",userName:user.displayName||user.email||"Fan",songId:"reel_"+reelId,reelId,text,comment:text,createdAt:Date.now(),isVip:checkVip()});if(input)input.value="";toast("✅ Comment posted on reel 💬");}catch(e){toast("Failed: "+e.message);}
-};
-window.openInbox=async()=>{if(!user){openAuth();return;}openModal(`<h2>🔔 My Inbox / Codes</h2><p class="muted">Signed in as ${esc(user.displayName||"")} • ${esc(user.email||"")} ${isVip?"• 👑 VIP until "+new Date(vipExpires).toLocaleDateString():""}</p><div style="display:flex;gap:8px"><button class="btn gold" onclick="closeModal();openPremium()">👑 ${isVip?"VIP Active":"Go VIP - $2"}</button><button class="btn" onclick="closeModal();openTips()">💸 My Tips</button></div><div id="inboxContent"><p class="muted">Loading your codes…</p></div><div class="code-box"><b>🔐 Have a code from WhatsApp?</b><input id="inboxCodeInput" placeholder="BYO-XXXXXX"><button class="btn gold" style="width:100%" onclick="redeemCodeFromInput('inboxCodeInput')">Redeem Code</button></div>`);try{let codes=[],seen=new Set();let addSnap=snap=>{snap.forEach(d=>{if(!seen.has(d.id)){seen.add(d.id);codes.push({id:d.id,...d.data()});}});};if(user.email){try{addSnap(await getDocs(query(collection(db,"codes"),where("forEmail","==",user.email))));}catch(e){}try{addSnap(await getDocs(query(collection(db,"codes"),where("forUser","==",user.email))));}catch(e){}}if(user.displayName){try{addSnap(await getDocs(query(collection(db,"codes"),where("forUser","==",user.displayName))));}catch(e){}}try{addSnap(await getDocs(query(collection(db,"codes"),where("usedBy","==",user.uid))));}catch(e){}let el=$("inboxContent");if(!el)return;if(!codes.length){el.innerHTML=`<p class="muted">No codes yet.<br>If Admin just sent one, sign in with the same email Admin used, or type the code below - that always works.</p>`;return;}el.innerHTML=codes.map(c=>`<div style="padding:12px;background:rgba(255,255,255,.07);border-radius:14px;margin:8px 0"><b style="color:var(--gold);font-size:18px;letter-spacing:1px">${esc(c.code)}</b><br>${esc(c.songTitle||"Song")} - ${c.used?`<span style="color:#ff9ba5">USED</span>`:`<span style="color:#7df0b8">ACTIVE</span>`} ${c.expiresAt?`• Expires ${new Date(c.expiresAt).toLocaleDateString()}`:""}<br><button class="btn" onclick="navigator.clipboard.writeText('${esc(c.code)}');toast('Copied')">Copy</button> ${!c.used?`<button class="btn gold" onclick="redeemCode('${esc(c.code)}')">Redeem</button>`:`<button class="btn" onclick="playSong('${encodeURIComponent(c.songId||"")}')">▶ Play Song</button>`}</div>`).join("");}catch(e){let el=$("inboxContent");if(el)el.innerHTML=`<p style="color:#ff9ba5">Inbox failed: ${esc(e.message)}<br>Use Redeem below and type the code manually.</p>`;}};
-window.redeemCode=async(codeRaw)=>{let code=String(codeRaw||"").trim().toUpperCase();if(!code){toast("Enter a code");return;}if(!user){openAuth();toast("Sign in first, then redeem again");return;}try{let snap=await getDocs(query(collection(db,"codes"),where("code","==",code)));if(snap.empty){toast("❌ Code not found");let m=$("redeemMsg");if(m)m.textContent="❌ Code not found";return;}let d=snap.docs[0];let c=d.data();if(c.used){toast("❌ Code already used");return;}if(c.expiresAt&&Date.now()>c.expiresAt){toast("❌ Code expired");return;}await updateDoc(doc(db,"codes",d.id),{used:true,usedAt:Date.now(),usedBy:user.uid,usedByName:user.displayName||user.email||""});if(c.songId){owned.add(c.songId);saveLocal();try{await addDoc(collection(db,"purchases"),{uid:user.uid,songId:c.songId,songTitle:c.songTitle||"",code,createdAt:Date.now()});}catch(e){}}toast("✅ Redeemed! You now own "+(c.songTitle||"this song"));closeModal();let s=songs.find(x=>x.id===c.songId);if(s)setTimeout(()=>openSong(encodeURIComponent(s.id)),400);renderAll();renderPurchases();}catch(e){toast("Redeem failed: "+e.message);}};
-window.redeemCodeFromInput=(inputId)=>{let id=inputId||"redeemInput";let el=$(id);if(!el){redeemCode(prompt("Enter code:"));return;}redeemCode(el.value);};
-window.renderPurchases=()=>{let list=songs.filter(s=>owned.has(s.id));let html=list.length?list.map(card).join(""):'<div class="empty">No purchases yet.<br>Enter a code above to unlock a paid song.</div>';if($("purchasesGrid"))$("purchasesGrid").innerHTML=html;if($("purchasesPreview"))$("purchasesPreview").innerHTML=list.slice(0,6).map(card).join("")||'<div class="empty">No purchases yet.</div>';};
+async function saveUserDoc(u,name){if(!u)return;try{await setDoc(doc(db,"users",u.uid),{uid:u.uid,name:name||u.displayName||"",email:u.email||"",lastLogin:Date.now(),deviceId:DEVICE_ID,deviceName:navigator.userAgent.slice(0,120),deviceLastSeen:Date.now()},{merge:true});}catch(e){} try{await setDoc(doc(db,"device_sessions",u.uid),{activeDeviceId:DEVICE_ID,lastSeen:Date.now(),uid:u.uid},{merge:true});}catch(e){}}
 window.openProfileMenu=()=>{if(!user){openAuth();return;}openModal(`<h2>👤 My Account ${isVip?"👑 VIP":""}</h2><div style="display:flex;gap:12px;align-items:center"><div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ffe066,#ff9a00);color:#111;display:grid;place-items:center;font-weight:1000;font-size:22px">${esc((user.displayName||user.email||"Y")[0].toUpperCase())}</div><div><b>${esc(user.displayName||"Listener")} ${isVip?"👑":""}</b><p class="muted" style="margin:2px 0;font-size:12px">${esc(user.email||"")}</p><p class="muted" style="margin:0;font-size:11px">${liked.size} liked • ${owned.size} owned • ${playlists.length} private playlists • Following ${artistFollows.size}</p><p class="muted" style="margin:2px 0;font-size:11px">${isVip?`👑 VIP until ${new Date(vipExpires).toLocaleDateString()} • All songs unlocked`:`🔒 Playlists private • 1 device per account • Instant takeover`}</p></div></div><div style="display:grid;gap:8px;margin-top:16px"><button class="btn gold" onclick="closeModal();openPremium()">${isVip?"👑 VIP Active - Renew":"👑 Go VIP - $2/month - Unlock All"}</button><button class="btn" onclick="closeModal();openTips()">💸 My Tips</button><button class="btn gold" onclick="closeModal();navigate('library')">📚 My Library</button><button class="btn" onclick="closeModal();openInbox()">🔔 My Inbox / Codes</button><button class="btn" onclick="closeModal();openFollowingList()">✅ My Following (${artistFollows.size})</button><button class="btn" onclick="closeModal();navigate('purchases')">🛍 My Purchases</button><button class="btn" onclick="closeModal();navigate('liked')">♥ Liked Songs</button><button class="btn" onclick="installPWA()">⬇ Install App</button><button class="btn danger" onclick="confirmLogout()">🚪 Logout</button></div>`);};
 window.confirmLogout=()=>{openModal(`<h2>Logout?</h2><p>Are you sure, <b>${esc(user?.displayName||user?.email||"")}</b>?</p><p class="muted" style="font-size:11px">Your private playlists + purchases + VIP stay on your account - they will return when you sign in again.</p><div style="display:flex;gap:8px"><button class="btn danger" style="flex:1" onclick="doLogout()">Yes, Logout</button><button class="btn" style="flex:1" onclick="closeModal()">Cancel</button></div>`);};
-window.doLogout=async()=>{owned.clear();playlists=[];liked=new Set();recent=[];isVip=false;vipExpires=0;try{localStorage.removeItem(ownedKey());}catch(e){}stopDeviceListener();try{let a=$("audio");if(a){a.pause();a.src="";}}catch(e){}stopPreview();try{await signOut(auth);}catch(e){}closeModal();toast("Logged out 👋 - private playlists hidden");renderAll();renderPurchases();renderPlaylists();};
+window.doLogout=async()=>{owned.clear();playlists=[];liked=new Set();recent=[];isVip=false;vipExpires=0;try{localStorage.removeItem(ownedKey());}catch(e){}stopDeviceListener();try{let a=$("audio");if(a){a.pause();a.removeAttribute("src");a.load();}}catch(e){}stopPreview();try{ if(user){ try{await setDoc(doc(db,"users",user.uid),{deviceId:"",deviceLastSeen:Date.now()},{merge:true});}catch(e){} try{await deleteDoc(doc(db,"device_sessions",user.uid));}catch(e){} } }catch(e){} try{await signOut(auth);}catch(e){}closeModal();toast("Logged out 👋 - private playlists hidden");renderAll();renderPurchases();renderPlaylists();};
 window.signOutUser=()=>confirmLogout();
 function updateAuthUI(){let logged=!!user;$("hello").textContent=logged?`Hi, ${(user.displayName||user.email||"").split(" ")[0]}${isVip?" 👑":""} ▾`:"Hi, Guest ▾";$("authBtn").hidden=logged;$("authBtn").style.display=logged?"none":"inline-block";$("outBtn").hidden=!logged;$("outBtn").style.display=logged?"inline-block":"none";$("inboxBtn").hidden=!logged;updateVipUI();}
 onAuthStateChanged(auth,async u=>{
@@ -376,11 +396,10 @@ onAuthStateChanged(auth,async u=>{
   if(isForceLoggingOut) return;
   if(user&&user.uid!==u.uid){owned.clear();playlists=[];liked=new Set();recent=[];isVip=false;vipExpires=0;}
   user=u;updateAuthUI();
-  let lockedToOther=false;
-  try{let snap=await getDocs(query(collection(db,"users"),where("uid","==",u.uid)));snap.forEach(d=>{let v=d.data();if(v.deviceId&&v.deviceId!==DEVICE_ID)lockedToOther=true;});}catch(e){}
-  // FIX: old code called forceLogoutSilent() here, so a 2nd device could NEVER log in - it was instantly kicked. Now ask to takeover.
-  if(lockedToOther&&!deviceTakeover){showDeviceTakeover();return;}
-  await saveUserDoc(u);await loadPremium();await loadPrivateData();await loadInteractions();await loadOwned();await loadFollowCounts();
+  // ONE DEVICE - INSTANT TAKEOVER, NO WARNING, NO MODAL
+  // This device claims the slot immediately. The other device sees deviceId != its id and kicks instantly, silently.
+  await claimDevice(u.uid);
+  await loadPremium();await loadPrivateData();await loadInteractions();await loadOwned();await loadFollowCounts();
   startDeviceListener();
   renderAll();
 });
@@ -388,8 +407,154 @@ function normalizeReel(r){if(!r||typeof r!=="object")return null;let video=r.vid
 function normalizeReelsList(raw){if(!raw)return[];if(Array.isArray(raw))return raw.map(normalizeReel).filter(Boolean);if(Array.isArray(raw.reels))return raw.reels.map(normalizeReel).filter(Boolean);if(Array.isArray(raw.data))return raw.data.map(normalizeReel).filter(Boolean);if(raw.video||raw.videoUrl||raw.fileUrl)return[normalizeReel(raw)].filter(Boolean);return[];}
 function normalizeSongsList(raw){if(Array.isArray(raw))return raw;if(raw&&Array.isArray(raw.songs))return raw.songs;return[];}
 function normalizeAlbumsList(raw){if(Array.isArray(raw))return raw;if(raw&&Array.isArray(raw.albums))return raw.albums;return[];}
-async function fetchJSON(file){try{let r=await fetch(`${GH_DATA}/${file}?t=${Date.now()}`,{cache:"no-store"});if(r.ok){let t=await r.text();if(t.trim())return JSON.parse(t);}}catch(e){}try{let r2=await fetch(`${GH_API}/${file}?ref=main`,{headers:{Accept:"application/vnd.github+json"}});if(r2.ok){let j=await r2.json();if(j.content){return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,"")))));}}}catch(e){}return null;}
-async function loadData(){try{$("status").textContent="Connecting…";let [s,a,ads,r,al]=await Promise.all([fetchJSON("songs.json"),fetchJSON("artists.json"),fetchJSON("ads.json"),fetchJSON("reels.json"),fetchJSON("albums.json")]);songs=normalizeSongsList(s);if(!songs.length)songs=JSON.parse(localStorage.getItem(KEY)||"[]");artists=Array.isArray(a)?a:(a&&Array.isArray(a.artists)?a.artists:[]);reels=normalizeReelsList(r);albums=normalizeAlbumsList(al);if(ads){let list=ads.shopAds||(Array.isArray(ads)?ads:[]),active=list.find(x=>!x.expires||Date.now()<x.expires);if(active){$("shopAdLink").textContent="📢 "+(active.name||"Advertise")+" — Tap to visit";$("shopAdLink").href=active.link||"https://wa.me/263789706161"}}if(songs.length) localStorage.setItem(KEY,JSON.stringify(songs));$("status").textContent=`✅ Connected - ${songs.length} songs · ${artists.length} artists · ${reels.length} reels · ${albums.length} albums ${isVip?"• 👑 VIP":""}`;renderAll();renderReels();renderAlbums();renderHomeAlbums();renderPurchases();loadInteractions().catch(()=>{});loadFollowCounts().catch(()=>{});}catch(e){$("status").textContent="Load error: "+e.message+" - Tap Retry";console.error(e);}}
+// ===== DELETED SONGS - INSTANT HIDE, BYPASSES GITHUB RAW CACHE =====
+// WHY deleted songs still showed in public before:
+// 1. Admin filtered in-memory BEFORE GitHub save - if save failed, admin looked deleted but GitHub still had it.
+// 2. GitHub raw.githubusercontent.com caches ~5 min, so public fetch from raw got OLD songs.json even after successful delete.
+// 3. Public used localStorage byomusic_songs_v2_final as fallback - old list resurrected deleted song.
+// FIX: Admin now writes Firestore deleted_songs/{id}. Public watches it live and hides song INSTANTLY,
+// even if songs.json is still cached old. Plus fetchJSON now tries GitHub API FIRST (fresh, no CDN cache), then raw.
+// Plus localStorage fallback is ALWAYS filtered by deleted_songs.
+let deletedSongs=new Set(), deletedUnsub=null;
+function applyDeletedFilter(){
+  if(!deletedSongs.size) return;
+  let before=songs.length;
+  songs=songs.filter(s=>!deletedSongs.has(String(s.id)));
+  // Clean local lists so deleted song never comes back from Liked / Recent / Owned / Playlists
+  deletedSongs.forEach(id=>{
+    liked.delete(id); owned.delete(id);
+    recent=recent.filter(x=>String(x)!==String(id));
+    playlists.forEach(pl=>{ if(pl.songs) pl.songs=pl.songs.filter(x=>String(x)!==String(id)); });
+    if(likeCounts[id]) delete likeCounts[id];
+    if(ratings[id]) delete ratings[id];
+    if(comments[id]) delete comments[id];
+  });
+  // If currently playing song was deleted - stop it instantly, no toast spam
+  if(current && deletedSongs.has(String(current.id))){
+    try{ let a=$("audio"); if(a){ a.pause(); a.removeAttribute("src"); a.load(); } }catch(e){}
+    current=null; queue=queue.filter(s=>!deletedSongs.has(String(s.id))); qi=-1;
+    try{ $("player").style.display="none"; $("miniBubble").style.display="none"; }catch(e){}
+  }
+  if(before!==songs.length){ try{ localStorage.setItem(KEY, JSON.stringify(songs)); }catch(e){} try{ saveLocal(); }catch(e){} }
+}
+async function loadDeletedSongs(){
+  try{
+    // 5s max - if Firestore is slow/offline, do NOT block songs. Return quickly.
+    let timeout=new Promise((_,rej)=>setTimeout(()=>rej(new Error("deleted_songs timeout")),5000));
+    let snap=await Promise.race([getDocs(collection(db,"deleted_songs")), timeout]);
+    snap.forEach(d=>{ let v=d.data(); let id=v.songId||d.id; if(id) deletedSongs.add(String(id)); });
+  }catch(e){ console.log("deleted_songs load failed / timed out - songs will still load",e.message); }
+  applyDeletedFilter();
+}
+function startDeletedListener(){
+  if(deletedUnsub){ try{ deletedUnsub(); }catch(e){} }
+  deletedUnsub=onSnapshot(collection(db,"deleted_songs"),(snap)=>{
+    let changed=false;
+    snap.docChanges().forEach(ch=>{
+      if(ch.type==="added" || ch.type==="modified"){
+        let v=ch.doc.data(); let id=String(v.songId||ch.doc.id);
+        if(!deletedSongs.has(id)){ deletedSongs.add(id); changed=true; }
+      }
+    });
+    // Also sync full set (covers initial load)
+    snap.forEach(d=>{ let v=d.data(); let id=String(v.songId||d.id); if(!deletedSongs.has(id)){ deletedSongs.add(id); changed=true; } });
+    if(changed){
+      applyDeletedFilter();
+      renderAll(); renderLiked(); renderRecent(); renderPurchases(); renderPlaylists(); renderAlbums();
+    }
+  },(e)=>{ console.log("deleted listener error",e); });
+}
+// ===== CONNECTING FIX - NEVER HANG ON "Connecting..." =====
+// WHY it stayed on "Connecting..." before:
+// 1. loadData did: await loadDeletedSongs() FIRST. If Firestore was slow/offline/blocked,
+//    getDocs() hung / retried forever and songs NEVER loaded - status never left "Connecting...".
+// 2. fetchJSON tried GitHub API FIRST. API is slow, rate-limited (60/hr unauthenticated), and
+//    5 files x API at once can hit 403 / hang. Raw CDN is fast - it must be FIRST.
+// 3. fetch() has NO timeout by default. If raw / API hangs on slow mobile data (Zimbabwe),
+//    Promise.all() never resolves, catch never runs, status stays "Connecting..." forever.
+// 4. No cached songs were shown while waiting - blank screen + "Connecting..." even though
+//    localStorage already had songs.
+// FIX: cache-first + raw-first + timeout on EVERY fetch + overall timeout + never await Firestore.
+// - Show saved songs INSTANTLY, then update in background.
+// - Every fetch has 7s AbortController timeout.
+// - Try Raw -> Pages.dev -> API (raw is fastest, API is last resort).
+// - loadData has 15s overall timeout. If it times out, keep cached songs and show "Offline - Tap to Retry".
+// - Status is tappable to Retry. Auto-retries when phone goes back online.
+async function fetchWithTimeout(url, opts, ms){
+  let ctrl=new AbortController();
+  let t=setTimeout(()=>{ try{ ctrl.abort(); }catch(e){} }, ms||7000);
+  try{
+    let r=await fetch(url, {...(opts||{}), signal:ctrl.signal, cache:"no-store"});
+    return r;
+  } finally { clearTimeout(t); }
+}
+async function fetchJSON(file){
+  // 1) RAW - fastest CDN, try first, 7s timeout
+  try{
+    let r=await fetchWithTimeout(`${GH_DATA}/${file}?t=${Date.now()}`, {}, 7000);
+    if(r.ok){ let t=await r.text(); if(t.trim() && !t.trim().startsWith("<") && !t.trim().startsWith("<!")){ try{ return JSON.parse(t); }catch(e){} } }
+  }catch(e){ console.log("raw failed", file, e.message); }
+  // 2) PAGES.DEV - Cloudflare deploy, also fast, 7s timeout
+  try{
+    let r2=await fetchWithTimeout(`https://byomusic.pages.dev/data/${file}?t=${Date.now()}`, {}, 7000);
+    if(r2.ok){ let t2=await r2.text(); if(t2.trim() && !t2.trim().startsWith("<")){ try{ return JSON.parse(t2); }catch(e){} } }
+  }catch(e){ console.log("pages failed", file, e.message); }
+  // 3) GITHUB API - fresh (no CDN cache) but slow + rate-limited, LAST resort, 8s timeout
+  try{
+    let r3=await fetchWithTimeout(`${GH_API}/${file}?ref=main&t=${Date.now()}`, {headers:{Accept:"application/vnd.github+json"}}, 8000);
+    if(r3.ok){ let j=await r3.json(); if(j.content){ return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,""))))); } }
+    else if(r3.status===403){ console.log("GitHub API rate-limited for", file, "- using raw/pages instead"); }
+  }catch(e){ console.log("api failed", file, e.message); }
+  return null;
+}
+async function loadData(){
+  // CACHE FIRST - show saved songs INSTANTLY, never blank + "Connecting..."
+  let cached=[];
+  try{ cached=JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){ cached=[]; }
+  if(cached.length){
+    try{
+      songs=normalizeSongsList(cached);
+      applyDeletedFilter();
+      // Render cached immediately so user sees music even if network is dead
+      renderAll(); renderReels(); renderAlbums(); renderHomeAlbums(); renderPurchases();
+      let st=$("status");
+      if(st){ st.textContent=`Showing ${songs.length} saved songs • Updating...`; st.style.cursor="pointer"; st.title="Tap to retry"; st.onclick=()=>{ loadData(); }; }
+    }catch(e){}
+  } else {
+    let st=$("status");
+    if(st){ st.textContent="Connecting..."; st.style.cursor="pointer"; st.onclick=()=>{ loadData(); }; }
+  }
+  // Firestore deleted_songs in BACKGROUND - NEVER await it before loading songs
+  loadDeletedSongs().catch(()=>{});
+  try{ startDeletedListener(); }catch(e){}
+  try{
+    // OVERALL 15s timeout - if network hangs, we fall to catch and keep cached songs
+    let fetchPromise=Promise.all([fetchJSON("songs.json"),fetchJSON("artists.json"),fetchJSON("ads.json"),fetchJSON("reels.json"),fetchJSON("albums.json")]);
+    let timeoutPromise=new Promise((_,rej)=>setTimeout(()=>rej(new Error("Load timed out after 15s - slow network")),15000));
+    let [s,a,ads,r,al]=await Promise.race([fetchPromise, timeoutPromise]);
+    // If a file failed (null), KEEP what we had - do NOT wipe songs to empty
+    if(s){ let fresh=normalizeSongsList(s); if(fresh.length){ songs=fresh; } else if(!songs.length){ /* keep cached */ } }
+    applyDeletedFilter();
+    artists=Array.isArray(a)?a:(a&&Array.isArray(a.artists)?a.artists:artists||[]);
+    reels=normalizeReelsList(r); if(!reels.length && !r){ /* keep old reels */ }
+    albums=normalizeAlbumsList(al); if(!albums.length && !al){ /* keep old albums */ }
+    if(ads){let list=ads.shopAds||(Array.isArray(ads)?ads:[]),active=list.find(x=>!x.expires||Date.now()<x.expires);if(active){$("shopAdLink").textContent="📢 "+(active.name||"Advertise")+" — Tap to visit";$("shopAdLink").href=active.link||"https://wa.me/263789706161"}}
+    if(songs.length) try{ localStorage.setItem(KEY,JSON.stringify(songs)); }catch(e){}
+    let st=$("status");
+    window.__byoLoaded=true; if(st){ st.textContent=`✅ Connected - ${songs.length} songs · ${artists.length} artists · ${reels.length} reels · ${albums.length} albums ${isVip?"• 👑 VIP":""}`; st.style.cursor="pointer"; st.onclick=()=>{ loadData(); }; }
+    renderAll();renderReels();renderAlbums();renderHomeAlbums();renderPurchases();loadInteractions().catch(()=>{});loadFollowCounts().catch(()=>{});
+  }catch(e){
+    console.error("loadData failed - showing cached",e);
+    let st=$("status");
+    if(songs.length){
+      if(st){ st.textContent=`⚠️ Offline - showing ${songs.length} saved songs • Tap here to Retry`; st.style.cursor="pointer"; st.style.color="#ffcf33"; st.onclick=()=>{ loadData(); }; }
+      renderAll(); renderReels(); renderAlbums(); renderHomeAlbums(); renderPurchases();
+    } else {
+      if(st){ st.textContent=`❌ No connection - Check data / WiFi, then Tap here to Retry`; st.style.cursor="pointer"; st.style.color="#ff9ba5"; st.onclick=()=>{ loadData(); }; }
+      if($("grid")) $("grid").innerHTML=`<div class="empty">❌ No connection<br>Check data / WiFi, then <button class="btn gold" onclick="loadData()">Tap to Retry</button><br><br><span style="font-size:11px">If you visited before, saved songs should show after reload.</span></div>`;
+    }
+  }
+}
 window.retryReels=async()=>{$("reelDebug").textContent="Retrying…";await loadData();toast("Retried");};
 async function loadInteractions(){try{let [ls,rs,cs]=await Promise.all([getDocs(collection(db,"likes")),getDocs(collection(db,"ratings")),getDocs(collection(db,"comments"))]);likeCounts={};ratings={};comments={};myRatings={};ls.forEach(d=>{let v=d.data();if(!v.songId)return;likeCounts[v.songId]=(likeCounts[v.songId]||0)+1;if(user&&v.uid===user.uid)liked.add(v.songId)});rs.forEach(d=>{let v=d.data();if(!v.songId)return;(ratings[v.songId]??=[]).push(Number(v.rating||0));if(user&&v.uid===user.uid)myRatings[v.songId]=Number(v.rating)});cs.forEach(d=>{let v=d.data();if(!v.songId)return;(comments[v.songId]??=[]).push({id:d.id,...v})});Object.values(comments).forEach(a=>a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0)));saveLocal();}catch(e){console.log("interactions offline",e);}}
 function avg(s){let a=ratings[s.id]||Object.values(s.ratings||{}).map(Number);return a.length?a.reduce((x,y)=>x+y,0)/a.length:0}
@@ -401,6 +566,9 @@ function artistLikes(name){return artistSongs(name).reduce((sum,s)=>sum+(likeCou
 function getAllArtists(){let map=new Map();artists.forEach(a=>{let name=cleanArtistName(typeof a==="string"?a:(a.name||a.artist||""));if(!name)return;if(!map.has(artistKey(name)))map.set(artistKey(name),typeof a==="object"?a:{name});});songs.forEach(s=>{let name=cleanArtistName(s.artist);if(!name)return;if(!map.has(artistKey(name)))map.set(artistKey(name),{name,image:s.cover||s.image||"",genre:s.genre||""});});return [...map.values()];}
 function getArtistImage(a){if(!a)return "music/profile.png";if(typeof a==="string")return "music/profile.png";let p=a.image||a.photo||a.cover||a.avatar||a.profileImage||"";if(!p){let s=artistSongs(a.name||a.artist||"")[0];if(s)p=s.cover||s.image||"";}return p?ghAsset(p):"music/profile.png";}
 function getFilteredSongs(){let q=($("search")?.value||"").toLowerCase().trim();let list=songs.filter(s=>!s.suspended);if(filter==="top")list=[...list].sort((a,b)=>avg(b)-avg(a));if(filter==="free")list=list.filter(s=>!isPaid(s));if(filter==="paid")list=list.filter(s=>isPaid(s));if(q)list=list.filter(s=>(s.title||"").toLowerCase().includes(q)||(s.artist||"").toLowerCase().includes(q)||(s.genre||"").toLowerCase().includes(q));return list;}
+function isPaid(s){return !!(s&&(s.sell||s.paid));}
+function isOwned(s){ if(isVip) return true; return !s||!isPaid(s)||owned.has(s.id); }
+async function loadOwned(){if(!user)return;owned.clear();let fromCloud=new Set();try{let snap=await getDocs(query(collection(db,"purchases"),where("uid","==",user.uid)));snap.forEach(d=>{let v=d.data();if(v.songId)fromCloud.add(v.songId);});let snap2=await getDocs(query(collection(db,"codes"),where("usedBy","==",user.uid)));snap2.forEach(d=>{let v=d.data();if(v.songId)fromCloud.add(v.songId);});}catch(e){}if(fromCloud.size){fromCloud.forEach(id=>owned.add(id));saveOwnedLocal();}else{try{localStorage.removeItem(ownedKey());}catch(e){}}saveLocal();renderAll();renderPurchases();}
 function card(s){let paid=isPaid(s),own=isOwned(s),cover=ghAsset(s.cover||s.image||"music/profile.png");return `<div class="songcard"><div class="coverwrap"><img class="cover" src="${cover}" onerror="this.src='music/profile.png'" onclick="openSong('${encodeURIComponent(s.id)}')"><button class="playoverlay" onclick="playSong('${encodeURIComponent(s.id)}')">▶</button></div><h3>${esc(s.title||"Untitled")} ${isVip?"👑":""}</h3><div class="artistname" onclick="openArtist('${encodeURIComponent(s.artist||"")}')">${esc(s.artist||"Unknown")}</div><div class="songmeta"><span>⭐ ${avg(s).toFixed(1)} • ♥ ${likeCounts[s.id]||0} • 💬 ${(comments[s.id]||[]).length}</span><span class="badge ${paid?(own?"owned":"paid"):"free"}">${paid?(own?(isVip?"👑 VIP":"OWNED"):"$"+(s.price||1)):"FREE"}</span></div><div class="card-actions"><button class="btn gold" onclick="playSong('${encodeURIComponent(s.id)}')">▶ Play</button><button class="btn" onclick="openSong('${encodeURIComponent(s.id)}')">View</button></div><div class="card-actions"><button class="btn" onclick="openSong('${encodeURIComponent(s.id)}')">💬 Comment</button><button class="btn" onclick="addToPlaylistPrompt('${encodeURIComponent(s.id)}')">＋ Playlist</button></div><div class="card-actions"><button class="btn" style="background:rgba(255,207,51,.15);border-color:rgba(255,207,51,.5)" onclick="tipArtist('${encodeURIComponent(s.artist||"")}')">💸 Tip Artist</button>${!isVip&&paid&&!own?`<button class="btn gold" onclick="openPremium()">👑 VIP $2</button>`:""}</div></div>`;}
 function artistCard(a){let name=cleanArtistName(typeof a==="string"?a:(a.name||a.artist||"Artist"));let img=getArtistImage(a);let count=artistSongs(name).length;let followers=followCounts[name]||0;return `<div class="artistcard" data-artist="${esc(name)}" onclick="openArtistByCard(this)"><img src="${img}" onerror="this.onerror=null;this.src='music/profile.png'" loading="lazy"><b>${esc(name)}</b><small class="muted">${count} songs • <span data-follow-count="${esc(name)}">${fmtCount(followers)}</span> followers</small><br><button class="follow-btn ${artistFollows.has(name)?"following":""}" onclick="event.stopPropagation();followArtist('${encodeURIComponent(name)}')">${artistFollows.has(name)?"✓ Following":"＋ Follow"}</button><button class="btn" style="margin-top:6px;width:100%;background:rgba(255,207,51,.15)" onclick="event.stopPropagation();tipArtist('${encodeURIComponent(name)}')">💸 Tip</button><button class="btn" style="margin-top:6px;width:100%" onclick="event.stopPropagation();openArtistByCard(this.parentElement)">View Profile</button></div>`;}
 window.openArtistByCard=(el)=>{let name=el.getAttribute("data-artist")||el.closest("[data-artist]")?.getAttribute("data-artist");if(name)openArtist(name);};
@@ -409,12 +577,11 @@ window.setAlbumFilter=f=>{albumFilter=f;document.querySelectorAll(".chip[data-al
 window.setReelFilter=f=>{reelFilter=f;document.querySelectorAll(".tiktok-tabs button[data-reelfilter]").forEach(c=>c.classList.toggle("active",c.dataset.reelfilter===f));renderReels();};
 window.renderAll=()=>{let list=getFilteredSongs();if($("grid"))$("grid").innerHTML=list.length?list.map(card).join(""):'<div class="empty">No songs yet.</div>';let top=[...songs.filter(s=>!s.suspended)].sort((a,b)=>avg(b)-avg(a)).slice(0,8);if($("topGrid"))$("topGrid").innerHTML=top.length?top.map(card).join(""):'<div class="empty">No songs yet</div>';let arts=getAllArtists();if($("artistGridHome"))$("artistGridHome").innerHTML=arts.slice(0,8).map(artistCard).join("");if($("browseSub"))$("browseSub").textContent=list.length+" tracks found";updateFollowBadges();};
 window.renderArtists=()=>{let q=($("artistSearch")?.value||"").toLowerCase().trim();let arts=getAllArtists();if(q)arts=arts.filter(a=>cleanArtistName(typeof a==="string"?a:(a.name||a.artist||"")).toLowerCase().includes(q));arts.sort((a,b)=>{let na=cleanArtistName(typeof a==="string"?a:(a.name||""));let nb=cleanArtistName(typeof b==="string"?b:(b.name||""));return (followCounts[nb]||0)-(followCounts[na]||0);});if($("artistGrid"))$("artistGrid").innerHTML=arts.length?arts.map(artistCard).join(""):'<div class="empty">No artists yet<br>Check data/artists.json</div>';};
-window.renderAlbums=()=>{let q=($("albumSearch")?.value||"").toLowerCase();let list=[...albums];if(albumFilter==="free")list=list.filter(a=>!a.price);if(albumFilter==="paid")list=list.filter(a=>a.price);if(albumFilter==="new")list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));if(q)list=list.filter(a=>(a.title||"").toLowerCase().includes(q)||(a.artist||"").toLowerCase().includes(q));if($("albumGrid"))$("albumGrid").innerHTML=list.length?list.map(a=>`<div class="albumcard" onclick="openAlbum('${encodeURIComponent(a.id||a.title)}')"><img src="${ghAsset(a.cover||"")}" onerror="this.src='music/profile.png'"><h3>${esc(a.title||"Album")}</h3><p>${esc(a.artist||"")}</p><div class="album-meta"><span>${(a.songs||[]).length||a.trackCount||0} tracks</span><span>${a.price?"$"+a.price:"FREE"} ${isVip?"👑 VIP FREE":""}</span></div></div>`).join(""):'<div class="empty">No albums yet</div>';};
+window.renderAlbums=()=>{let q=($("albumSearch")?.value||"").toLowerCase();let list=[...albums];list.forEach(a=>{ if(a.songs) a.songs=a.songs.filter(sid=>{ let id=typeof sid==="object" ? (sid.id||sid.title||"") : sid; return !deletedSongs.has(String(id)); }); });if(albumFilter==="free")list=list.filter(a=>!a.price);if(albumFilter==="paid")list=list.filter(a=>a.price);if(albumFilter==="new")list.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));if(q)list=list.filter(a=>(a.title||"").toLowerCase().includes(q)||(a.artist||"").toLowerCase().includes(q));if($("albumGrid"))$("albumGrid").innerHTML=list.length?list.map(a=>`<div class="albumcard" onclick="openAlbum('${encodeURIComponent(a.id||a.title)}')"><img src="${ghAsset(a.cover||"")}" onerror="this.src='music/profile.png'"><h3>${esc(a.title||"Album")}</h3><p>${esc(a.artist||"")}</p><div class="album-meta"><span>${(a.songs||[]).length||a.trackCount||0} tracks</span><span>${a.price?"$"+a.price:"FREE"} ${isVip?"👑 VIP FREE":""}</span></div></div>`).join(""):'<div class="empty">No albums yet</div>';};
 window.renderHomeAlbums=()=>{if($("homeAlbumGrid"))$("homeAlbumGrid").innerHTML=albums.slice(0,4).map(a=>`<div class="albumcard" onclick="openAlbum('${encodeURIComponent(a.id||a.title)}')"><img src="${ghAsset(a.cover||"")}" onerror="this.src='music/profile.png'"><h3>${esc(a.title||"Album")}</h3><p>${esc(a.artist||"")}</p></div>`).join("")||'<div class="empty">No albums yet</div>';};
 window.renderReels=()=>{let q=($("reelSearch")?.value||"").toLowerCase();let list=reels.filter(r=>!r.hidden);if(reelFilter==="liked")list=list.filter(r=>reelLikes.has(r.id));if(reelFilter==="following")list=list.filter(r=>artistFollows.has(r.artist));if(q)list=list.filter(r=>(r.title||"").toLowerCase().includes(q)||(r.artist||"").toLowerCase().includes(q));if($("reelDebug"))$("reelDebug").textContent=`${list.length} reels • Swipe up for next`;if($("reelFeed"))$("reelFeed").innerHTML=list.length?list.map(r=>`<div class="reel" data-reel="${r.id}"><video src="${ghAsset(r.video)}" poster="${ghAsset(r.cover)}" preload="metadata" playsinline loop muted onclick="toggleReelVideo(this)" ondblclick="doubleTapReel('${r.id}',this)"></video><div class="big-heart">❤️</div><div class="progress-bar"><i></i></div><div class="play-badge">▶</div><div class="reel-info"><div class="artist-row"><img src="${ghAsset(r.cover)}" onclick="openArtist('${encodeURIComponent(r.artist||"")}')" onerror="this.src='music/profile.png'"><b onclick="openArtist('${encodeURIComponent(r.artist||"")}')">@${esc(r.artist||"")}</b><button class="follow-btn ${artistFollows.has(r.artist)?"following":""}" onclick="event.stopPropagation();followArtist('${encodeURIComponent(r.artist||"")}')">${artistFollows.has(r.artist)?"✓ Following":"＋ Follow"}</button></div><h3>${esc(r.title||"")}</h3><p>${esc(r.caption||"")} • <span data-follow-count="${esc(r.artist||"")}">${fmtCount(followCounts[r.artist]||0)}</span> followers</p></div><div class="reel-actions"><button class="act ${reelLikes.has(r.id)?"liked":""}" onclick="toggleReelLike('${r.id}',this)">♥<small>${(r.likes||0)+(reelLikes.has(r.id)?1:0)}</small></button><button class="act" onclick="openReelComments('${r.id}')">💬<small>Comment</small></button><button class="act" onclick="shareReferral()">↗<small>Share</small></button><button class="act" onclick="openArtist('${encodeURIComponent(r.artist||"")}')">👤<small>Profile</small></button></div><div class="reel-comments" id="comments-${r.id}"><b>💬 Comments</b><p class="muted">Be nice ❤️</p><div style="display:flex;gap:6px;margin:8px 0"><input id="reelCommentInput-${r.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter')postReelComment('${r.id}')"><button class="btn gold" onclick="postReelComment('${r.id}')" style="white-space:nowrap">Post</button></div><button class="btn" style="margin-top:8px" onclick="this.parentElement.classList.remove('show')">Close</button></div></div>`).join(""):'<div class="empty" style="height:100%;display:grid;place-items:center">No reels in Following yet.<br>Follow artists to see their reels here.</div>';setupReelObserver();};
 function setupReelObserver(){if(reelObserver)reelObserver.disconnect();let feed=$("reelFeed");if(!feed)return;reelObserver=new IntersectionObserver(entries=>{entries.forEach(en=>{let v=en.target.querySelector("video");if(!v)return;if(en.isIntersecting&&en.intersectionRatio>0.6){document.querySelectorAll(".reel video").forEach(o=>{if(o!==v){o.pause();o.closest(".reel")?.classList.add("paused");}});v.play().catch(()=>{});v.closest(".reel")?.classList.remove("paused");}else{v.pause();}});},{root:feed,threshold:[0.6]});feed.querySelectorAll(".reel").forEach(r=>reelObserver.observe(r));}
 window.toggleReelVideo=v=>{if(v.paused){v.play();v.closest(".reel").classList.remove("paused");}else{v.pause();v.closest(".reel").classList.add("paused");}};
-// FIX: old doubleTap / toggle called renderReels() which rebuilt the whole feed, lost scroll + paused video. Now update in-place.
 function updateReelLikeUI(id){let el=document.querySelector(`.reel[data-reel="${id}"] .reel-actions .act`);if(!el)return;let r=reels.find(x=>String(x.id)===String(id));el.classList.toggle("liked",reelLikes.has(id));let small=el.querySelector("small");if(small)small.textContent=((r?.likes||0)+(reelLikes.has(id)?1:0));}
 window.doubleTapReel=(id,video)=>{let reelEl=video.closest(".reel");let heart=reelEl.querySelector(".big-heart");heart.classList.add("show");setTimeout(()=>heart.classList.remove("show"),600);if(!reelLikes.has(id)){reelLikes.add(id);saveLocal();updateReelLikeUI(id);}};
 window.toggleReelLike=(id,btn)=>{if(reelLikes.has(id))reelLikes.delete(id);else reelLikes.add(id);saveLocal();if(btn){btn.classList.toggle("liked",reelLikes.has(id));let r=reels.find(x=>String(x.id)===String(id));let small=btn.querySelector("small");if(small)small.textContent=((r?.likes||0)+(reelLikes.has(id)?1:0));}else updateReelLikeUI(id);};
@@ -456,13 +623,52 @@ window.playPlaylist=i=>{let p=playlists[i];if(!p||!p.songs.length){toast("Empty 
 window.openArtist=name=>{name=cleanArtistName(decodeURIComponent(String(name||"")));if(!name){toast("Artist not found");return;}currentArtist=name;let list=artistSongs(name);let a=getAllArtists().find(x=>artistKey(typeof x==="string"?x:(x.name||x.artist||""))===artistKey(name));let img=getArtistImage(a);let followers=followCounts[name]||0;let html=`<div class="artist-hero"><img class="bg" src="${img}" onerror="this.src='music/profile.png'"><div class="inner"><img src="${img}" onerror="this.onerror=null;this.src='music/profile.png'"><div><h2>${esc(name)}</h2><div class="artist-stats"><span class="stat">⭐ ${artistAvg(name).toFixed(1)}</span><span class="stat">♥ ${artistLikes(name)}</span><span class="stat" onclick="openFollowersList('${encodeURIComponent(name)}')">👥 <span data-follow-count="${esc(name)}">${fmtCount(followers)}</span> Followers - Tap to see</span><span class="stat">${list.length} songs</span></div><div class="album-actions"><button class="btn gold" onclick="followArtist('${encodeURIComponent(name)}')">${artistFollows.has(name)?"✓ Following":"＋ Follow"}</button><button class="btn" style="background:rgba(255,207,51,.2);border-color:rgba(255,207,51,.6)" onclick="tipArtist('${encodeURIComponent(name)}')">💸 Tip Artist</button><button class="btn" onclick="openFollowersList('${encodeURIComponent(name)}')">View Followers</button></div></div></div></div><div class="section"><h2>Songs by ${esc(name)}</h2><div class="grid">${list.length?list.map(card).join(""):'<div class="empty">No songs yet for this artist.</div>'}</div></div>`;$("artistProfileContent").innerHTML=html;navigate("artistProfile");window.scrollTo({top:0});};
 window.openAlbum=id=>{id=decodeURIComponent(id);let a=albums.find(x=>(x.id||x.title)==id);if(!a){toast("Album not found");return;}currentAlbum=a;let tracks=(a.songs||[]).map(sid=>typeof sid==="object"?sid:songs.find(s=>s.id===sid)).filter(Boolean);let html=`<div class="album-detail"><div class="album-hero"><img class="bg" src="${ghAsset(a.cover||"")}"><div class="inner"><img class="main" src="${ghAsset(a.cover||"")}" onerror="this.src='music/profile.png'"><div><h2>${esc(a.title||"Album")}</h2><div class="artist-link" onclick="openArtist('${encodeURIComponent(a.artist||"")}')">${esc(a.artist||"")}</div><div class="album-stats"><span>${tracks.length} tracks</span><span>${a.price?"$"+a.price:"FREE"} ${isVip?"• 👑 VIP FREE":""}</span></div><div class="album-actions"><button class="btn gold" onclick="playAlbum('${encodeURIComponent(a.id||a.title)}')">▶ Play Album</button>${!isVip&&a.price?`<button class="btn" onclick="openPremium()">👑 VIP $2 - Unlock All</button>`:""}</div></div></div></div><div class="album-tracklist">${tracks.map((s,i)=>`<div class="album-track" onclick="playSong('${encodeURIComponent(s.id)}')"><span class="num">${i+1}</span><img src="${ghAsset(s.cover||"")}" onerror="this.src='music/profile.png'"><div class="grow"><b>${esc(s.title||"")}</b><small>${esc(s.artist||"")}</small></div><span>▶</span></div>`).join("")||'<div class="empty">No tracks</div>'}</div></div>`;$("albumDetailPage").innerHTML=html;navigate("albumDetail");};
 window.playAlbum=id=>{let a=albums.find(x=>(x.id||x.title)==decodeURIComponent(id));if(!a)return;let tracks=(a.songs||[]).map(sid=>typeof sid==="object"?sid:songs.find(s=>s.id===sid)).filter(Boolean);if(!tracks.length){toast("No tracks");return;}queue=tracks;qi=0;playCurrent();};
+function commentsFor(songId){return (comments[songId]||[]).slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}
+function commentsHTML(songId){
+  let list=commentsFor(songId);
+  let rows=list.length?list.map(c=>`<div class="comment-row"><div class="avatar">${esc((c.user||c.userName||"F")[0].toUpperCase())}</div><div class="cbody"><b>${esc(c.user||c.userName||"Fan")} ${c.isVip?" 👑":""}</b> <span class="ctime">${c.createdAt?new Date(c.createdAt).toLocaleDateString():""}</span><p>${esc(c.text||c.comment||"")}</p>${user&&c.uid===user.uid?`<button class="btn danger" style="padding:4px 8px;font-size:10px" onclick="deleteComment('${c.id}','${encodeURIComponent(songId)}')">Delete my comment</button>`:""}</div></div>`).join(""):'<p class="muted">No comments yet. Be the first!</p>';
+  return `<div style="margin-top:14px;text-align:left"><h3 style="margin:0">💬 Comments (${list.length})</h3><div id="commentsBox-${encodeURIComponent(songId)}">${rows}</div><div class="comment-box"><input id="commentInput-${encodeURIComponent(songId)}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter')postComment('${encodeURIComponent(songId)}')"><button class="btn gold" onclick="postComment('${encodeURIComponent(songId)}')">Post</button></div><p class="muted" style="font-size:11px">Be kind. No hate.</p></div>`;
+}
+window.postComment=async(songId)=>{
+  songId=decodeURIComponent(songId);
+  let input=document.getElementById("commentInput-"+encodeURIComponent(songId));
+  let text=(input?input.value:"").trim();
+  if(!text){toast("Write something first");return;}
+  if(!user){openAuth();toast("Sign in to comment");return;}
+  try{
+    let ref=await addDoc(collection(db,"comments"),{uid:user.uid,user:user.displayName||user.email||"Fan",userName:user.displayName||user.email||"Fan",songId,text,comment:text,createdAt:Date.now(),isVip:checkVip()});
+    (comments[songId]??=[]).push({id:ref.id,uid:user.uid,user:user.displayName||user.email||"Fan",userName:user.displayName||user.email||"Fan",songId,text,comment:text,createdAt:Date.now(),isVip:checkVip()});
+    if(input)input.value="";toast("✅ Comment posted 💬");
+    let box=document.getElementById("commentsBox-"+encodeURIComponent(songId));
+    if(box)box.innerHTML=commentsFor(songId).map(c=>`<div class="comment-row"><div class="avatar">${esc((c.user||c.userName||"F")[0].toUpperCase())}</div><div class="cbody"><b>${esc(c.user||c.userName||"Fan")} ${c.isVip?" 👑":""}</b><p>${esc(c.text||c.comment||"")}</p>${user&&c.uid===user.uid?`<button class="btn danger" style="padding:4px 8px;font-size:10px" onclick="deleteComment('${c.id}','${encodeURIComponent(songId)}')">Delete my comment</button>`:""}</div></div>`).join("");
+    renderAll();
+  }catch(e){toast("Comment failed: "+e.message);}
+};
+window.deleteComment=async(id,songId)=>{
+  songId=decodeURIComponent(songId||"");
+  if(!confirm("Delete your comment?"))return;
+  try{await deleteDoc(doc(db,"comments",id));if(comments[songId])comments[songId]=comments[songId].filter(c=>c.id!==id);toast("Comment deleted");let box=document.getElementById("commentsBox-"+encodeURIComponent(songId));if(box)box.innerHTML=commentsFor(songId).length?commentsFor(songId).map(c=>`<div class="comment-row"><div class="avatar">${esc((c.user||"F")[0].toUpperCase())}</div><div class="cbody"><b>${esc(c.user||"Fan")}</b><p>${esc(c.text||"")}</p></div></div>`).join(""):'<p class="muted">No comments yet.</p>';}catch(e){toast("Delete failed: "+e.message);}
+};
+window.postReelComment=async(reelId)=>{
+  let input=document.getElementById("reelCommentInput-"+reelId);
+  let text=(input?input.value:"").trim();
+  if(!text){toast("Write something first");return;}
+  if(!user){openAuth();toast("Sign in to comment");return;}
+  try{await addDoc(collection(db,"comments"),{uid:user.uid,user:user.displayName||user.email||"Fan",userName:user.displayName||user.email||"Fan",songId:"reel_"+reelId,reelId,text,comment:text,createdAt:Date.now(),isVip:checkVip()});if(input)input.value="";toast("✅ Comment posted on reel 💬");}catch(e){toast("Failed: "+e.message);}
+};
+window.openInbox=async()=>{if(!user){openAuth();return;}openModal(`<h2>🔔 My Inbox / Codes</h2><p class="muted">Signed in as ${esc(user.displayName||"")} • ${esc(user.email||"")} ${isVip?"• 👑 VIP until "+new Date(vipExpires).toLocaleDateString():""}</p><div style="display:flex;gap:8px"><button class="btn gold" onclick="closeModal();openPremium()">👑 ${isVip?"VIP Active":"Go VIP - $2"}</button><button class="btn" onclick="closeModal();openTips()">💸 My Tips</button></div><div id="inboxContent"><p class="muted">Loading your codes…</p></div><div class="code-box"><b>🔐 Have a code from WhatsApp?</b><input id="inboxCodeInput" placeholder="BYO-XXXXXX"><button class="btn gold" style="width:100%" onclick="redeemCodeFromInput('inboxCodeInput')">Redeem Code</button></div>`);try{let codes=[],seen=new Set();let addSnap=snap=>{snap.forEach(d=>{if(!seen.has(d.id)){seen.add(d.id);codes.push({id:d.id,...d.data()});}});};if(user.email){try{addSnap(await getDocs(query(collection(db,"codes"),where("forEmail","==",user.email))));}catch(e){}try{addSnap(await getDocs(query(collection(db,"codes"),where("forUser","==",user.email))));}catch(e){}}if(user.displayName){try{addSnap(await getDocs(query(collection(db,"codes"),where("forUser","==",user.displayName))));}catch(e){}}try{addSnap(await getDocs(query(collection(db,"codes"),where("usedBy","==",user.uid))));}catch(e){}let el=$("inboxContent");if(!el)return;if(!codes.length){el.innerHTML=`<p class="muted">No codes yet.<br>If Admin just sent one, sign in with the same email Admin used, or type the code below - that always works.</p>`;return;}el.innerHTML=codes.map(c=>`<div style="padding:12px;background:rgba(255,255,255,.07);border-radius:14px;margin:8px 0"><b style="color:var(--gold);font-size:18px;letter-spacing:1px">${esc(c.code)}</b><br>${esc(c.songTitle||"Song")} - ${c.used?`<span style="color:#ff9ba5">USED</span>`:`<span style="color:#7df0b8">ACTIVE</span>`} ${c.expiresAt?`• Expires ${new Date(c.expiresAt).toLocaleDateString()}`:""}<br><button class="btn" onclick="navigator.clipboard.writeText('${esc(c.code)}');toast('Copied')">Copy</button> ${!c.used?`<button class="btn gold" onclick="redeemCode('${esc(c.code)}')">Redeem</button>`:`<button class="btn" onclick="playSong('${encodeURIComponent(c.songId||"")}')">▶ Play Song</button>`}</div>`).join("");}catch(e){let el=$("inboxContent");if(el)el.innerHTML=`<p style="color:#ff9ba5">Inbox failed: ${esc(e.message)}<br>Use Redeem below and type the code manually.</p>`;}};
+window.redeemCode=async(codeRaw)=>{let code=String(codeRaw||"").trim().toUpperCase();if(!code){toast("Enter a code");return;}if(!user){openAuth();toast("Sign in first, then redeem again");return;}try{let snap=await getDocs(query(collection(db,"codes"),where("code","==",code)));if(snap.empty){toast("❌ Code not found");let m=$("redeemMsg");if(m)m.textContent="❌ Code not found";return;}let d=snap.docs[0];let c=d.data();if(c.used){toast("❌ Code already used");return;}if(c.expiresAt&&Date.now()>c.expiresAt){toast("❌ Code expired");return;}await updateDoc(doc(db,"codes",d.id),{used:true,usedAt:Date.now(),usedBy:user.uid,usedByName:user.displayName||user.email||""});if(c.songId){owned.add(c.songId);saveLocal();try{await addDoc(collection(db,"purchases"),{uid:user.uid,songId:c.songId,songTitle:c.songTitle||"",code,createdAt:Date.now()});}catch(e){}}toast("✅ Redeemed! You now own "+(c.songTitle||"this song"));closeModal();let s=songs.find(x=>x.id===c.songId);if(s)setTimeout(()=>openSong(encodeURIComponent(s.id)),400);renderAll();renderPurchases();}catch(e){toast("Redeem failed: "+e.message);}};
+window.redeemCodeFromInput=(inputId)=>{let id=inputId||"redeemInput";let el=$(id);if(!el){redeemCode(prompt("Enter code:"));return;}redeemCode(el.value);};
+window.renderPurchases=()=>{let list=songs.filter(s=>owned.has(s.id));let html=list.length?list.map(card).join(""):'<div class="empty">No purchases yet.<br>Enter a code above to unlock a paid song.</div>';if($("purchasesGrid"))$("purchasesGrid").innerHTML=html;if($("purchasesPreview"))$("purchasesPreview").innerHTML=list.slice(0,6).map(card).join("")||'<div class="empty">No purchases yet.</div>';};
 window.openSong=id=>{id=decodeURIComponent(id);let s=songs.find(x=>x.id===id);if(!s)return;let paid=isPaid(s),own=isOwned(s);openModal(`<div style="text-align:center"><img src="${ghAsset(s.cover||"")}" style="width:160px;height:160px;object-fit:cover;border-radius:18px" onerror="this.src='music/profile.png'"><h2>${esc(s.title||"")} ${isVip?"👑":""}</h2><p class="muted">${esc(s.artist||"")} • ⭐ ${avg(s).toFixed(1)} • ♥ ${likeCounts[s.id]||0} • 💬 ${(comments[s.id]||[]).length} • 👥 ${fmtCount(followCounts[s.artist]||0)} followers</p><p class="muted">${esc(s.description||s.genre||"")}</p><div style="display:grid;gap:8px;margin-top:12px"><button class="btn gold" onclick="closeModal();playSong('${encodeURIComponent(s.id)}')">▶ ${paid&&!own?"Play 30s Preview":"Play Full Song"} ${isVip?"👑":""}</button>${paid&&!own?`<button class="btn" style="background:rgba(255,207,51,.2)" onclick="closeModal();openPremium()">👑 Go VIP $2 - Unlock ALL Songs</button>`:""}${paid&&!own?`<button class="btn" onclick="closeModal();navigate('purchases')">🔓 Unlock This Song - $${s.price||1} - Enter Code</button>`:""}<button class="btn" onclick="likeSong('${encodeURIComponent(s.id)}')">♥ Like</button><button class="btn" onclick="addToPlaylistPrompt('${encodeURIComponent(s.id)}')">＋ Add to Private Playlist 🔒</button><button class="btn" style="background:rgba(255,207,51,.15)" onclick="closeModal();tipArtist('${encodeURIComponent(s.artist||"")}')">💸 Tip ${esc(s.artist||"")} - $1</button><button class="btn" onclick="closeModal();followArtist('${encodeURIComponent(s.artist||"")}')">${artistFollows.has(s.artist)?"✓ Following":"＋ Follow Artist"}</button><button class="btn" onclick="closeModal();downloadSong('${encodeURIComponent(s.id)}')">⬇ Download ${isVip?"👑 VIP":""}</button></div></div>${commentsHTML(s.id)}`);};
 window.likeSong=async id=>{id=decodeURIComponent(id);if(!user){openAuth();return;}if(liked.has(id)){liked.delete(id);toast("Removed from liked");try{let snap=await getDocs(query(collection(db,"likes"),where("uid","==",user.uid),where("songId","==",id)));snap.forEach(async d=>{try{await deleteDoc(doc(db,"likes",d.id));}catch(e){}});}catch(e){}}else{liked.add(id);try{await addDoc(collection(db,"likes"),{uid:user.uid,songId:id,createdAt:Date.now()});}catch(e){}}saveLocal();renderAll();renderLiked();};
 window.likeCurrent=()=>{if(current)likeSong(current.id);};
 window.playSong=async id=>{id=decodeURIComponent(id);let s=songs.find(x=>x.id===id);if(!s)return;queue=[s];qi=0;await playCurrent();if(isPaid(s)&&!isOwned(s)){toast("Preview 30s - Go VIP $2 to unlock all");}};
+window.playPreview=async(id)=>{id=decodeURIComponent(id);let s=songs.find(x=>x.id===id);if(!s)return;queue=[s];qi=0;await playCurrent(true);toast("Preview - Unlock to play full song");renderAll();};
+window.stopPreview=()=>{previewMode=false;previewSongId=null;let a=$("audio");if(a&&!a.paused){a.pause();$("playBtn").textContent="▶";$("fullPlayBtn").textContent="▶";}let l=$("previewLabel");if(l)l.style.display="none";};
+window.downloadSong=(id)=>{id=decodeURIComponent(id);let s=songs.find(x=>x.id===id);if(!s)return;if(!user){openAuth();toast("Sign in to download");return;}if(isPaid(s)&&!isOwned(s)){openSong(id);toast("🔒 Unlock this song to download - Go VIP $2 or enter code");return;}let a=document.createElement("a");a.href=directAsset(s.audio||s.audioUrl);a.download=(s.title||"song")+".mp3";a.target="_blank";document.body.appendChild(a);a.click();a.remove();toast("⬇ Downloading "+s.title+(isVip?" 👑 VIP":""));};
 async function playCurrent(isPreview){
   let s=queue[qi];if(!s)return;current=s;
-  // FIX: preview is per-song, decided here - not a sticky global. So Next / Album / Playlist can't leak preview to a free song, and a paid song can't play full.
   let shouldPreview=isPaid(s)&&!isOwned(s);
   previewMode=shouldPreview; previewSongId=shouldPreview?s.id:null;
   let a=$("audio");try{initLiquidAudio();if(audioCtx&&audioCtx.state==="suspended")await audioCtx.resume();}catch(e){}
@@ -471,7 +677,7 @@ async function playCurrent(isPreview){
 let dragStartX=0,dragStartY=0,playerStartLeft=0,playerStartTop=0,isDragging=false;
 function clampPlayer(){let p=$("player");if(!p)return;let r=p.getBoundingClientRect();let nx=Math.max(4,Math.min(window.innerWidth-r.width-4,parseFloat(p.style.left)||r.left));let ny=Math.max(4,Math.min(window.innerHeight-80,parseFloat(p.style.top)||r.top));p.style.left=nx+"px";p.style.top=ny+"px";}
 function initPlayerDrag(){let p=$("player"),handle=$("playerDrag");if(!p||!handle)return;let startDrag=(x,y)=>{isDragging=true;p.classList.add("dragging");dragStartX=x;dragStartY=y;let r=p.getBoundingClientRect();playerStartLeft=r.left;playerStartTop=r.top;p.style.right="auto";p.style.bottom="auto";p.style.left=playerStartLeft+"px";p.style.top=playerStartTop+"px";p.style.width=r.width+"px";};let moveDrag=(x,y)=>{if(!isDragging)return;let nx=playerStartLeft+(x-dragStartX),ny=playerStartTop+(y-dragStartY);nx=Math.max(4,Math.min(window.innerWidth-p.offsetWidth-4,nx));ny=Math.max(4,Math.min(window.innerHeight-80,ny));p.style.left=nx+"px";p.style.top=ny+"px";};let endDrag=()=>{if(!isDragging)return;isDragging=false;p.classList.remove("dragging");localStorage.setItem("byo_player_pos",JSON.stringify({left:p.style.left,top:p.style.top}));};handle.addEventListener("pointerdown",e=>{if(e.target.closest("input,button"))return;startDrag(e.clientX,e.clientY);try{handle.setPointerCapture(e.pointerId);}catch(_){}});handle.addEventListener("pointermove",e=>moveDrag(e.clientX,e.clientY));handle.addEventListener("pointerup",endDrag);handle.addEventListener("pointercancel",endDrag);let saved=localStorage.getItem("byo_player_pos");if(saved){try{let pos=JSON.parse(saved);p.style.left=pos.left;p.style.top=pos.top;p.style.right="auto";p.style.bottom="auto";setTimeout(clampPlayer,100);}catch(e){}}window.addEventListener("resize",clampPlayer);}
-window.closePlayer=(e)=>{if(e)e.stopPropagation();let a=$("audio");if(a){a.pause();a.src="";}current=null;previewMode=false;previewSongId=null;$("player").style.display="none";$("miniBubble").style.display="none";$("fullPlayer").classList.remove("show");toast("Player closed ✕");};
+window.closePlayer=(e)=>{if(e)e.stopPropagation();let a=$("audio");if(a){a.pause();a.removeAttribute("src");a.load();}current=null;previewMode=false;previewSongId=null;$("player").style.display="none";$("miniBubble").style.display="none";$("fullPlayer").classList.remove("show");toast("Player closed ✕");};
 window.minimizePlayer=()=>{$("player").style.display="none";$("miniBubble").style.display="block";if(current)$("miniBubbleImg").src=ghAsset(current.cover||"");};
 window.restorePlayer=()=>{$("miniBubble").style.display="none";$("player").style.display="block";};
 window.togglePlay=()=>{let a=$("audio");if(!a.src&&current){playCurrent();return;}if(a.paused){a.play();$("playBtn").textContent="⏸";$("fullPlayBtn").textContent="⏸";$("miniBubbleIcon").textContent="⏸";}else{a.pause();$("playBtn").textContent="▶";$("fullPlayBtn").textContent="▶";$("miniBubbleIcon").textContent="▶";}};
@@ -491,7 +697,122 @@ window.dismissPWA=()=>{$("pwaBanner").classList.remove("show");};
 (function(){let a=$("audio");if(!a)return;a.addEventListener("timeupdate",()=>{if(!a.duration)return;if(!isSeeking){let p=Math.floor((a.currentTime/a.duration)*1000);$("seek").value=p;$("fullSeek").value=p;} $("elapsed").textContent=fmt(a.currentTime);$("fullElapsed").textContent=fmt(a.currentTime);$("duration").textContent=fmt(a.duration);$("fullDuration").textContent=fmt(a.duration);if(previewMode&&previewSongId===current?.id&&a.currentTime>=PREVIEW_SECONDS){a.pause();a.currentTime=0;stopPreview();toast("Preview ended - Go VIP $2 to unlock full");}});a.addEventListener("ended",()=>{if(repeat){a.currentTime=0;a.play();return;}next();});})();
 initPlayerDrag();
 loadData();
-setTimeout(()=>{let st=$("status");if(st&&st.textContent.includes("Connecting")){st.textContent="Still connecting... Check data connection, then tap Retry";}},8000);
+// If still stuck on Connecting after 10s, force show cached + retry - never leave it hanging
+setTimeout(()=>{let st=$("status");if(st&&(st.textContent.includes("Connecting")||st.textContent.includes("Updating"))){ if(songs.length){ st.textContent=`⚠️ Slow network - showing ${songs.length} saved songs • Tap here to Retry`; st.style.cursor="pointer"; st.onclick=()=>{ loadData(); }; } else { st.textContent="❌ Still no connection - Tap here to Retry"; st.style.cursor="pointer"; st.onclick=()=>{ loadData(); }; } }},10000);
+// Auto-retry when phone goes back online
+window.addEventListener("online",()=>{ let st=$("status"); if(st && (st.textContent.includes("Offline")||st.textContent.includes("No connection")||st.textContent.includes("Still"))) loadData(); });
+// Expose loadData for Retry buttons in HTML (it was module-scoped before, now global for onclick)
+window.loadData=loadData;
+window.retryLoad=loadData;
+</script>
+
+<script>
+// ===== FALLBACK - SONGS WORK EVEN IF FIREBASE IS BLOCKED =====
+// WHY screenshot showed "Firebase blocked" and NO songs:
+// You are previewing in Spck Editor ("Preview - 100% Zoom" in screenshot).
+// That preview WebView blocks https://www.gstatic.com/firebasejs imports.
+// The WHOLE page was inside <script type="module"> with Firebase imports at the TOP.
+// If ONE import fails, the WHOLE module dies - loadData() never runs, no songs, status never changes.
+// The watchdog then correctly said "Firebase blocked", but it also wiped the grid.
+// FIX: This PLAIN script (no Firebase, no module) always runs, even if Firebase fails.
+// After 4s, if the module hasn't loaded songs, it loads songs.json DIRECTLY from GitHub
+// (raw -> pages.dev -> API) and renders them in Guest Mode. Sign-in / likes need Firebase,
+// but songs + play WORK without it. On real https://byomusic.pages.dev Firebase works,
+// so the module will win and this fallback just stays quiet.
+window.__fallbackSongs=[];
+window.__fallbackLoaded=false;
+function fbGh(p){ if(!p) return "music/profile.png"; if(/^https?:\/\//i.test(p)) return p; return "https://raw.githubusercontent.com/byosites/byomusic/main/"+String(p).replace(/^\/+/,""); }
+function fbEsc(s){ return String(s??"").replace(/[&<>"']/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+async function fbFetch(url, ms){
+  var ctrl=new AbortController(); var t=setTimeout(function(){ try{ctrl.abort();}catch(e){} }, ms||7000);
+  try{ var r=await fetch(url,{signal:ctrl.signal,cache:"no-store"}); return r; } finally{ clearTimeout(t); }
+}
+async function fbFetchJSON(file){
+  // Raw first (fast), Pages second, API last
+  try{ var r=await fbFetch("https://raw.githubusercontent.com/byosites/byomusic/main/data/"+file+"?t="+Date.now(),7000); if(r.ok){ var t=await r.text(); if(t.trim() && t.trim().charAt(0)!=="<") return JSON.parse(t); } }catch(e){}
+  try{ var r2=await fbFetch("https://byomusic.pages.dev/data/"+file+"?t="+Date.now(),7000); if(r2.ok){ var t2=await r2.text(); if(t2.trim() && t2.trim().charAt(0)!=="<") return JSON.parse(t2); } }catch(e){}
+  try{ var r3=await fbFetch("https://api.github.com/repos/byosites/byomusic/contents/data/"+file+"?ref=main&t="+Date.now(),8000); if(r3.ok){ var j=await r3.json(); if(j.content) return JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,""))))); } }catch(e){}
+  return null;
+}
+window.fbPlay=function(id){
+  try{
+    var s=(window.__fallbackSongs||[]).find(function(x){ return String(x.id)===String(decodeURIComponent(id)); });
+    if(!s) return;
+    var a=document.getElementById("audio"); if(!a) return;
+    a.src=fbGh(s.audio||s.audioUrl||""); a.play().catch(function(){});
+    var pl=document.getElementById("player"); if(pl) pl.style.display="block";
+    var t=document.getElementById("pTitle"); if(t) t.textContent=s.title||"";
+    var ar=document.getElementById("pArtist"); if(ar) ar.textContent=s.artist||"";
+    var img=document.getElementById("pImg"); if(img) img.src=fbGh(s.cover||s.image||"");
+    var pb=document.getElementById("playBtn"); if(pb) pb.textContent="⏸";
+    var mb=document.getElementById("miniBubble"); if(mb) mb.style.display="none";
+  }catch(e){}
+};
+async function fallbackLoadSongs(){
+  // If module already started AND loaded, do nothing - module owns the page
+  if(window.__byoLoaded) return;
+  // If module started but is still loading (slow network), give it 4s, then check again
+  // If module NEVER started (Firebase blocked in Spck preview / ad-blocker), load songs now
+  try{
+    var st=document.getElementById("status");
+    var grid=document.getElementById("grid");
+    // Don't run if module already rendered songs
+    if(grid && grid.innerHTML && grid.innerHTML.indexOf("songcard")!==-1 && window.__byoStarted) return;
+    var data=await fbFetchJSON("songs.json");
+    var list=Array.isArray(data)?data:(data&&Array.isArray(data.songs)?data.songs:[]);
+    if(!list.length){
+      // Try cached songs from localStorage - Spck preview may have them
+      try{ var cached=JSON.parse(localStorage.getItem("byomusic_songs_v2_final")||"[]"); if(cached.length) list=cached; }catch(e){}
+    }
+    if(!list.length) return; // still nothing - watchdog below will show Reload
+    list=list.filter(function(s){ return !s.suspended; });
+    window.__fallbackSongs=list;
+    window.__fallbackLoaded=true;
+    try{ localStorage.setItem("byomusic_songs_v2_final", JSON.stringify(list)); }catch(e){}
+    var card=function(s){
+      var cover=fbGh(s.cover||s.image||"music/profile.png");
+      var paid=!!(s&&(s.sell||s.paid));
+      return '<div class="songcard"><div class="coverwrap"><img class="cover" src="'+cover+'" onerror="this.src=\'music/profile.png\'" onclick="fbPlay(\''+encodeURIComponent(s.id)+'\')"><button class="playoverlay" onclick="fbPlay(\''+encodeURIComponent(s.id)+'\')">▶</button></div><h3>'+fbEsc(s.title||"Untitled")+'</h3><div class="artistname">'+fbEsc(s.artist||"Unknown")+'</div><div class="songmeta"><span>⭐ '+(s.rating||"")+' • '+(s.genre||"")+'</span><span class="badge '+(paid?"paid":"free")+'">'+(paid?("$"+(s.price||1)):"FREE")+'</span></div><div class="card-actions"><button class="btn gold" onclick="fbPlay(\''+encodeURIComponent(s.id)+'\')">▶ Play</button></div></div>';
+    };
+    if(grid) grid.innerHTML=list.map(card).join("")||'<div class="empty">No songs yet</div>';
+    var top=document.getElementById("topGrid"); if(top) top.innerHTML=list.slice(0,8).map(card).join("");
+    var browse=document.getElementById("browseSub"); if(browse) browse.textContent=list.length+" tracks found (Guest Mode)";
+    if(st){ st.textContent="✅ Guest Mode - "+list.length+" songs (Firebase offline in preview - Sign-in needs internet) • Tap to Retry"; st.style.cursor="pointer"; st.style.color="#ffcf33"; st.onclick=function(){ if(window.loadData) window.loadData(); else location.reload(); }; }
+  }catch(e){ console.log("fallback failed", e); }
+}
+// Run fallback after 4s if module hasn't loaded - this makes Spck preview WORK
+setTimeout(fallbackLoadSongs, 4000);
+// Also run again after 9s if still no songs and module still dead
+setTimeout(function(){ if(!window.__byoLoaded && !window.__fallbackLoaded) fallbackLoadSongs(); }, 9000);
+</script>
+<script>
+// WATCHDOG - fixed: NEVER wipe songs, NEVER lie about "blocked" if fallback loaded
+setTimeout(function(){
+  try{
+    var st=document.getElementById("status");
+    if(!st) return;
+    // If fallback already loaded songs, we are WORKING - don't show "blocked" error
+    if(window.__fallbackLoaded){
+      if(st.textContent.indexOf("Guest Mode")!==-1) return;
+      st.textContent="✅ Guest Mode - "+(window.__fallbackSongs||[]).length+" songs (Firebase offline in preview - Sign-in needs internet)";
+      st.style.color="#ffcf33";
+      return;
+    }
+    if(!window.__byoStarted && !window.__byoLoaded){
+      // Module never started AND fallback found no songs = real no-connection
+      st.textContent="❌ No connection - Check data / WiFi, disable VPN / ad-blocker, Tap here to Reload";
+      st.style.cursor="pointer"; st.style.color="#ff9ba5";
+      st.onclick=function(){ location.reload(); };
+      var g=document.getElementById("grid");
+      // Only show error if grid is still empty / no songcards - don't wipe fallback songs
+      if(g && g.innerHTML.indexOf("songcard")===-1) g.innerHTML='<div class="empty">❌ Could not load - No data / Firebase blocked in this preview<br>1. Turn on Data / WiFi<br>2. Open the REAL site: <b>byomusic.pages.dev</b> in Chrome (not Spck preview)<br>3. Disable VPN / ad-blocker<br><button class="btn gold" onclick="location.reload()">Tap to Reload</button></div>';
+    } else if(!window.__byoLoaded && (st.textContent.indexOf("Connecting")!==-1 || st.textContent.indexOf("Updating")!==-1)){
+      st.textContent="⚠️ Still connecting - Tap here to Retry";
+      st.style.cursor="pointer";
+      st.onclick=function(){ if(window.loadData) window.loadData(); else location.reload(); };
+    }
+  }catch(e){}
+},12000);
 </script>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
 </html>

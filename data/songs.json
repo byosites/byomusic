@@ -1,1 +1,25 @@
-[]
+[
+  {
+    "id": "song_1796448992342",
+    "title": "T",
+    "artist": "T",
+    "genre": "Hip Hop",
+    "date": "",
+    "bio": "",
+    "lyrics": "",
+    "credits": "",
+    "price": 1,
+    "composer": "",
+    "isrc": "",
+    "explicit": "no",
+    "referral": "",
+    "paid": true,
+    "featured": false,
+    "audio": "music/1796448988993_Ice_Spice_-_Name_of_Love__Official_Music_Video___48k_.webm",
+    "file": "music/1796448988993_Ice_Spice_-_Name_of_Love__Official_Music_Video___48k_.webm",
+    "cover": "",
+    "img": "",
+    "createdAt": 1796448992345,
+    "compressed": true
+  }
+]

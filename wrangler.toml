@@ -1,0 +1,10 @@
+name = "byomusic"
+compatibility_date = "2026-12-12"
+pages_build_output_dir = "."
+
+[[r2_buckets]]
+binding = "byomusic_bucket"
+bucket_name = "byomusic"
+
+[vars]
+FIREBASE_PROJECT_ID = "byomusic-a29a1"

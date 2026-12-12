@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artist Studio — BYOMUSIC</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar glass">
+    <a class="brand" href="/"><span class="brandmark">♫</span><span>BYO<span class="gold">ARTIST</span></span></a>
+    <div>
+      <a href="/" class="btn subtle">← Listener Home</a>
+      <button type="button" id="artistLogoutBtn" class="btn subtle hidden">Sign out</button>
+    </div>
+  </header>
+
+  <main class="content" style="max-width: 960px; margin: 24px auto; padding: 0 16px;">
+    <!-- ARTIST LOGIN GATE -->
+    <section id="artistLoginBox" class="modal glass" style="max-width:420px; margin:40px auto;">
+      <span class="eyebrow">ADMIN-VERIFIED ARTISTS ONLY</span>
+      <h2>Artist Studio Login</h2>
+      <p class="tiny muted">Artist credentials are issued by BYOMUSIC Admin. Need an artist account? Contact WhatsApp <b>0789706161</b>.</p>
+      <form id="artistLoginForm" style="display:flex; flex-direction:column; gap:10px; margin-top:12px;">
+        <input id="artistEmail" type="email" placeholder="Artist email" required>
+        <input id="artistPass" type="password" placeholder="Password" required>
+        <button type="submit" class="btn primary full">Access Studio</button>
+      </form>
+    </section>
+
+    <!-- ARTIST OPERATING HOME DASHBOARD -->
+    <section id="artistDashboard" class="hidden">
+      <div class="hero glass" style="margin-bottom:20px;">
+        <div>
+          <span class="eyebrow">ARTIST OPERATING HOME</span>
+          <h1 id="artistWelcome">Welcome, Artist</h1>
+          <p class="muted">Track your release approvals, EcoCash sales progress, streams, and listener star ratings.</p>
+        </div>
+      </div>
+
+      <!-- KPI PROGRESS CARDS -->
+      <div class="song-grid" style="margin-bottom:24px;">
+        <div class="song-card glass"><span class="eyebrow">TOTAL STREAMS</span><h2 id="statPlays">0</h2></div>
+        <div class="song-card glass"><span class="eyebrow">PUBLISHED TRACKS</span><h2 id="statPublished">0</h2></div>
+        <div class="song-card glass"><span class="eyebrow">PENDING REVIEW</span><h2 id="statPending">0</h2></div>
+        <div class="song-card glass"><span class="eyebrow">AVG STAR RATING</span><h2 id="statRating">0.0 ★</h2></div>
+      </div>
+
+      <!-- UPLOAD RELEASE FOR ADMIN APPROVAL -->
+      <section class="glass" style="padding:20px; border-radius:16px; margin-bottom:24px;">
+        <span class="eyebrow">NEW RELEASE</span>
+        <h2>Submit Song for Admin Review</h2>
+        <form id="artistUploadForm" style="display:grid; gap:10px; margin-top:12px;">
+          <input id="upTitle" type="text" placeholder="Song title" required>
+          <select id="upAccess">
+            <option value="free">Free streaming</option>
+            <option value="paid">Paid download (EcoCash)</option>
+            <option value="vip">VIP streaming</option>
+          </select>
+          <input id="upPrice" type="number" min="0" step="0.01" placeholder="Download price in USD (e.g. 1.00)">
+          <textarea id="upLyrics" placeholder="Lyrics (optional)"></textarea>
+          <label class="filelabel">Audio file (MP3, WAV, M4A; max 30 MB)<input id="upFile" type="file" accept="audio/*" required></label>
+          <button type="submit" class="btn primary">Submit for Admin Approval</button>
+        </form>
+      </section>
+
+      <!-- ARTIST RELEASES & APPROVAL PROGRESS LIST -->
+      <section class="glass" style="padding:20px; border-radius:16px;">
+        <span class="eyebrow">YOUR CATALOG</span>
+        <h2>Release Progress & Admin Status</h2>
+        <div id="artistReleasesList" class="song-grid" style="margin-top:12px;"></div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import { firebaseConfig } from './firebase-config.js';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import { getFirestore, doc, getDoc, collection, query, where, getDocs, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+    const $ = id => document.getElementById(id);
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    let artistProfile = null;
+
+    const toast = m => { const t = $('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2800); };
+
+    $('artistLoginForm').onsubmit = async e => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(auth, $('artistEmail').value.trim(), $('artistPass').value);
+      } catch (err) {
+        toast(err.message);
+      }
+    };
+
+    $('artistLogoutBtn').onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async u => {
+      if (!u) {
+        $('artistLoginBox').classList.remove('hidden');
+        $('artistDashboard').classList.add('hidden');
+        $('artistLogoutBtn').classList.add('hidden');
+        return;
+      }
+      // Verify artist role created by Admin in Firestore `artists/{uid}`
+      const artistSnap = await getDoc(doc(db, 'artists', u.uid));
+      if (!artistSnap.exists() || artistSnap.data().active === false) {
+        toast('Access denied: This account is not an Admin-verified artist.');
+        await signOut(auth);
+        return;
+      }
+      artistProfile = { id: u.uid, ...artistSnap.data() };
+      $('artistLoginBox').classList.add('hidden');
+      $('artistDashboard').classList.remove('hidden');
+      $('artistLogoutBtn').classList.remove('hidden');
+      $('artistWelcome').textContent = `Welcome, ${artistProfile.stageName || u.email}`;
+      loadArtistProgress(u.uid);
+    });
+
+    async function loadArtistProgress(uid) {
+      const snap = await getDocs(query(collection(db, 'songs'), where('artistId', '==', uid)));
+      const tracks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      let plays = 0, published = 0, pending = 0, ratingSum = 0, ratingCount = 0;
+
+      tracks.forEach(t => {
+        plays += t.plays || 0;
+        if (t.status === 'published') published++;
+        else pending++;
+        ratingSum += (t.ratingAvg || 0) * (t.ratingCount || 0);
+        ratingCount += t.ratingCount || 0;
+      });
+
+      $('statPlays').textContent = plays;
+      $('statPublished').textContent = published;
+      $('statPending').textContent = pending;
+      $('statRating').textContent = (ratingCount ? (ratingSum / ratingCount).toFixed(1) : '0.0') + ' ★';
+
+      $('artistReleasesList').innerHTML = tracks.length
+        ? tracks.map(t => `
+            <div class="song-card glass">
+              <span class="pill">${(t.status || 'pending_review').toUpperCase()}</span>
+              <h3>${t.title}</h3>
+              <p>${t.plays || 0} streams • ${(t.ratingAvg || 0).toFixed(1)} ★</p>
+              <small class="muted">${t.status === 'published' ? 'Live on BYOMUSIC' : 'Awaiting Admin payment & audio review'}</small>
+            </div>`).join('')
+        : '<p class="muted">No releases uploaded yet.</p>';
+    }
+
+    $('artistUploadForm').onsubmit = async e => {
+      e.preventDefault();
+      const u = auth.currentUser;
+      const file = $('upFile').files[0];
+      if (!u || !artistProfile || !file) return;
+      if (file.size > 30 * 1024 * 1024) return toast('Max audio size is 30 MB.');
+
+      try {
+        const token = await u.getIdToken();
+        const fd = new FormData();
+        fd.append('audio', file);
+        fd.append('title', $('upTitle').value.trim());
+        fd.append('artist', artistProfile.stageName || u.email);
+        fd.append('artistId', u.uid);
+        fd.append('access', $('upAccess').value);
+        fd.append('price', $('upPrice').value || '0');
+        fd.append('lyrics', $('upLyrics').value);
+
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token },
+          body: fd
+        });
+        if (!res.ok) throw new Error('Upload failed');
+        toast('Submitted! Admin will review payment & publish your song.');
+        $('artistUploadForm').reset();
+        loadArtistProgress(u.uid);
+      } catch (err) {
+        toast(err.message);
+      }
+    };
+  </script>
+</body>
+</html>

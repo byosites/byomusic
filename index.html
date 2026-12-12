@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090a10">
+  <meta name="description" content="Zimbabwean music. One place. Worldwide.">
+  <title>BYOMUSIC — Zimbabwean Music Worldwide</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient a1" aria-hidden="true"></div>
+  <div class="ambient a2" aria-hidden="true"></div>
+
+  <!-- TOPBAR -->
+  <header class="topbar glass">
+    <div class="brand-group">
+      <button type="button" id="menuToggle" class="iconbtn menu-burger" aria-label="Open menu" aria-expanded="false" aria-controls="moreDrawer">☰</button>
+      <a class="brand" href="/">
+        <span class="brandmark" aria-hidden="true">♫</span>
+        <span>BYO<span class="gold">MUSIC</span></span>
+      </a>
+    </div>
+
+    <label class="search" for="searchInput">
+      <span aria-hidden="true">⌕</span>
+      <input id="searchInput" type="search" placeholder="Search songs, artists, albums..." aria-label="Search songs, artists, albums">
+    </label>
+
+    <nav aria-label="Primary navigation">
+      <button type="button" class="navlink active" data-view="home">Home</button>
+      <button type="button" class="navlink" data-view="library">Your library</button>
+      <button type="button" class="navlink" data-view="radio">Radio</button>
+    </nav>
+
+    <div class="account">
+      <a href="artist.html" class="btn subtle hide-sm">Artist Studio</a>
+      <button type="button" id="loginBtn" class="btn primary">Sign in</button>
+      <button type="button" id="profileBtn" class="avatar hidden" aria-label="User profile">Y</button>
+    </div>
+  </header>
+
+  <!-- COLLAPSIBLE 3-LINE MORE OPTIONS DRAWER (HIDDEN BY DEFAULT) -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="moreDrawer" class="more-drawer glass hidden" aria-label="More options">
+    <div class="drawer-head">
+      <span class="eyebrow">MORE OPTIONS</span>
+      <button type="button" id="closeDrawer" class="iconbtn" aria-label="Close menu">×</button>
+    </div>
+
+    <div class="drawer-section">
+      <div class="side-title">MENU</div>
+      <button type="button" class="sideitem" data-view="home"><span aria-hidden="true">⌂</span> <span>Home Feed</span></button>
+      <button type="button" class="sideitem" data-view="trending"><span aria-hidden="true">↗</span> <span>Top Charts</span></button>
+      <button type="button" class="sideitem" data-view="liked"><span aria-hidden="true">♡</span> <span>Liked Songs</span></button>
+      <button type="button" class="sideitem" data-view="purchases"><span aria-hidden="true">⬇</span> <span>My Downloads</span></button>
+    </div>
+
+    <div class="drawer-section">
+      <div class="side-title">DISCOVER & INFO</div>
+      <button type="button" class="sideitem" data-panel="pricing"><span aria-hidden="true">💳</span> <span>Pricing (EcoCash)</span></button>
+      <button type="button" class="sideitem" data-panel="rankings"><span aria-hidden="true">★</span> <span>Artists & Rankings</span></button>
+      <button type="button" class="sideitem" data-panel="about"><span aria-hidden="true">ⓘ</span> <span>About BYOMUSIC</span></button>
+      <button type="button" class="sideitem" data-panel="help"><span aria-hidden="true">?</span> <span>Help & Support</span></button>
+    </div>
+
+    <div class="drawer-section">
+      <div class="side-title">CREATORS</div>
+      <a href="artist.html" class="sideitem"><span aria-hidden="true">🎙</span> <span>Artist Portal Login</span></a>
+    </div>
+  </aside>
+
+  <!-- MAIN LAYOUT -->
+  <main class="layout">
+    <aside class="sidebar glass" aria-label="Sidebar navigation">
+      <div class="side-title">DISCOVER</div>
+      <button type="button" class="sideitem selected" data-view="home"><span aria-hidden="true">⌂</span> <span>Home</span></button>
+      <button type="button" class="sideitem" data-view="trending"><span aria-hidden="true">↗</span> <span>Trending</span></button>
+      <button type="button" class="sideitem" data-panel="rankings"><span aria-hidden="true">★</span> <span>Artists & Rankings</span></button>
+      <button type="button" class="sideitem" data-view="radio"><span aria-hidden="true">◉</span> <span>Live radio</span></button>
+
+      <div class="side-title spacer-top">YOUR MUSIC</div>
+      <button type="button" class="sideitem" data-view="library"><span aria-hidden="true">▤</span> <span>Playlists</span></button>
+      <button type="button" class="sideitem" data-view="liked"><span aria-hidden="true">♡</span> <span>Liked songs</span></button>
+      <button type="button" class="sideitem" data-panel="pricing"><span aria-hidden="true">💳</span> <span>EcoCash Pricing</span></button>
+
+      <div class="side-note">
+        <span class="pulse" aria-hidden="true"></span> Music without borders.<br>
+        <small>Zimbabwe • Worldwide</small>
+      </div>
+    </aside>
+
+    <section class="content">
+      <section id="hero" class="hero glass">
+        <div class="hero-copy">
+          <span class="eyebrow">THE SOUND OF ZIMBABWE</span>
+          <h1>Your music.<br><span class="gold">Your world.</span></h1>
+          <p>Discover the next wave of Zimbabwean sound, from Zim Dancehall to Amapiano. Sign in to rate, follow artists, comment, and download via EcoCash.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn primary" id="exploreBtn">Explore music <span aria-hidden="true">↗</span></button>
+            <button type="button" class="btn subtle" data-panel="rankings">Top Artists ★</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="disc"><span>BYO<br>♫</span></div>
+          <div class="art-orbit"></div>
+        </div>
+      </section>
+
+      <!-- DYNAMIC INFO PANEL (PRICING, RANKINGS, ABOUT, HELP) -->
+      <section id="infoPanel" class="info-panel glass hidden"></section>
+
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">MADE FOR YOUR EARS</span>
+          <h2 id="sectionTitle">Made for you</h2>
+        </div>
+        <button type="button" class="textbtn" id="seeAll">See all <span aria-hidden="true">↗</span></button>
+      </div>
+
+      <div id="songGrid" class="song-grid">
+        <div class="empty glass">Loading your music library…</div>
+      </div>
+
+      <section class="feature-strip glass">
+        <div>
+          <span class="eyebrow">ARE YOU AN ARTIST?</span>
+          <h2>Put your sound out there.</h2>
+          <p>Admin-verified artist accounts. Track streams, star ratings, followers, and payouts in your Artist Studio.</p>
+        </div>
+        <a href="artist.html" class="btn primary">Artist studio <span aria-hidden="true">↗</span></a>
+      </section>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> BYOMUSIC</span>
+    <span>EcoCash Payments • WhatsApp: 0789706161</span>
+    <a href="/admin.html">Admin</a>
+  </footer>
+
+  <!-- FLOATING SHOW PLAYER BUTTON (WHEN HIDDEN) -->
+  <button type="button" id="showPlayerTab" class="show-player-tab glass hidden" aria-label="Show music player">
+    ♫ <span id="miniTabTitle">Player</span> ▲
+  </button>
+
+  <!-- RESIZABLE, HIDEABLE & FULLSCREEN-CAPABLE MUSIC PLAYER -->
+  <div class="player glass" id="player" role="region" aria-label="Audio player">
+    <div id="playerResizeHandle" class="player-resize-handle" title="Drag to resize player" aria-label="Resize player height"></div>
+
+    <div class="player-bar-row">
+      <div class="now-playing">
+        <div class="cover small-cover" id="nowCover" aria-hidden="true">♫</div>
+        <div class="track-meta">
+          <b id="nowTitle">Choose a song</b>
+          <small id="nowArtist">BYOMUSIC</small>
+        </div>
+        <button type="button" id="likeCurrent" class="iconbtn" title="Like" aria-label="Like current song">♡</button>
+      </div>
+
+      <div class="player-center">
+        <div class="controls">
+          <button type="button" id="shuffleBtn" class="iconbtn" title="Shuffle" aria-label="Shuffle">⤨</button>
+          <button type="button" id="prevBtn" class="iconbtn" title="Previous" aria-label="Previous track">⏮</button>
+          <button type="button" id="playBtn" class="playbtn" title="Play" aria-label="Play or pause">▶</button>
+          <button type="button" id="nextBtn" class="iconbtn" title="Next" aria-label="Next track">⏭</button>
+          <button type="button" id="repeatBtn" class="iconbtn" title="Repeat" aria-label="Repeat">↻</button>
+        </div>
+        <div class="timeline">
+          <span id="currentTime">0:00</span>
+          <input id="seek" type="range" min="0" max="100" value="0" aria-label="Seek track position">
+          <span id="duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="player-extra">
+        <input id="volume" type="range" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+        <button type="button" class="iconbtn" id="buyDownloadBtn" title="EcoCash Download" aria-label="Buy or download song">⬇</button>
+        <button type="button" class="iconbtn" id="fullscreenPlayerBtn" title="Full Screen Player" aria-label="Expand full screen player">⛶</button>
+        <button type="button" class="iconbtn" id="hidePlayerBtn" title="Hide Player" aria-label="Hide music player">▼</button>
+      </div>
+    </div>
+
+    <!-- FULLSCREEN NOW PLAYING EXPANDED VIEW -->
+    <div id="fullscreenView" class="fullscreen-view hidden">
+      <div class="fs-header">
+        <span class="eyebrow">NOW PLAYING • FULL SCREEN</span>
+        <button type="button" id="exitFullscreenBtn" class="btn subtle">Minimize ⛶</button>
+      </div>
+
+      <div class="fs-grid">
+        <div class="fs-art-col">
+          <div id="fsCover" class="fs-cover">♫</div>
+          <h2 id="fsTitle">Choose a song</h2>
+          <p id="fsArtist" class="muted">BYOMUSIC</p>
+
+          <div class="fs-social-bar">
+            <button type="button" id="followArtistBtn" class="btn subtle">+ Follow Artist</button>
+            <button type="button" id="fsBuyBtn" class="btn primary">Download (EcoCash)</button>
+          </div>
+
+          <!-- STAR RANKING WIDGET -->
+          <div class="star-box">
+            <span class="tiny muted">Rate this release:</span>
+            <div id="starRating" class="stars" role="radiogroup" aria-label="Star rating">
+              <button type="button" data-star="1">☆</button>
+              <button type="button" data-star="2">☆</button>
+              <button type="button" data-star="3">☆</button>
+              <button type="button" data-star="4">☆</button>
+              <button type="button" data-star="5">☆</button>
+            </div>
+            <small id="ratingSummary" class="muted">0.0 ★ (0 ratings)</small>
+          </div>
+        </div>
+
+        <div class="fs-details-col">
+          <div class="fs-lyrics-box glass">
+            <h3>Lyrics</h3>
+            <pre id="fsLyrics">Select a song to view lyrics.</pre>
+          </div>
+
+          <!-- COMMENTS SECTION -->
+          <div class="fs-comments-box glass">
+            <h3>Comments</h3>
+            <form id="commentForm" class="comment-form">
+              <input id="commentInput" type="text" maxlength="280" placeholder="Write a comment (sign in required)..." required>
+              <button type="submit" class="btn primary">Post</button>
+            </form>
+            <div id="commentsList" class="comments-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <audio id="audio" preload="metadata"></audio>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- AUTH DIALOG -->
+  <dialog id="authDialog" class="modal glass" aria-labelledby="authHeading">
+    <button type="button" class="close" data-close aria-label="Close dialog">×</button>
+    <span class="eyebrow">WELCOME TO BYOMUSIC</span>
+    <h2 id="authHeading">Sign in</h2>
+    <p class="tiny muted">Note: Only one active device session is allowed per account.</p>
+    <form id="authForm">
+      <input id="authEmail" type="email" placeholder="Email address" aria-label="Email address" required>
+      <input id="authPassword" type="password" placeholder="Password (6+ characters)" minlength="6" aria-label="Password" required>
+      <button class="btn primary full" type="submit">Continue</button>
+    </form>
+    <p class="muted" id="authToggle">New here? <button type="button" class="textbtn" id="switchAuth">Create an account</button></p>
+  </dialog>
+
+  <!-- ECOCASH WHATSAPP PAYMENT & SINGLE-USE CODE DIALOG -->
+  <dialog id="paymentDialog" class="modal glass" aria-labelledby="payHeading">
+    <button type="button" class="close" data-close aria-label="Close dialog">×</button>
+    <span class="eyebrow">ECOCASH CHECKOUT ONLY</span>
+    <h2 id="payHeading">Buy & Download Track</h2>
+    <p id="paySongInfo" class="muted">Song title — $1.00 USD</p>
+
+    <div class="ecocash-card">
+      <strong>Step 1: Pay via EcoCash</strong>
+      <p class="tiny">Send payment via <b>EcoCash</b> and confirm on WhatsApp <b>0789706161</b> to receive your one-time approval code.</p>
+      <a id="whatsappPayLink" href="https://wa.me/263789706161" target="_blank" rel="noopener" class="btn primary full">
+        Pay & Send Proof on WhatsApp (0789706161) ↗
+      </a>
+    </div>
+
+    <form id="redeemCodeForm" class="redeem-form">
+      <strong>Step 2: Enter Admin Approval Code</strong>
+      <p class="tiny muted">Each code is single-use and expires immediately after your download starts.</p>
+      <input id="approvalCodeInput" type="text" placeholder="Enter approval code (e.g. BYO-9482)" required>
+      <button type="submit" class="btn primary full">Verify Code & Download</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

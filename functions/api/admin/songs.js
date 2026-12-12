@@ -1,0 +1,4 @@
+import {verifyFirebaseToken,json} from '../../_lib/auth.js';
+export async function onRequestGet({request,env}){try{const u=await verifyFirebaseToken(request,env);if(!u.claims.admin)return json({error:'Forbidden'},403);
+ const url=`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/songs`;const r=await fetch(url,{headers:{Authorization:request.headers.get('Authorization')}});if(!r.ok)return json({error:'Database error'},502);const d=await r.json();const songs=(d.documents||[]).map(x=>{const f=x.fields||{},v=k=>f[k]?.stringValue||'';return{id:x.name.split('/').pop(),title:v('title'),artist:v('artist'),access:v('access'),status:v('status')}}).filter(s=>s.status==='pending');return json({songs});
+}catch(e){return json({error:e.message},401);}}

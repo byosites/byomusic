@@ -1,0 +1,4 @@
+import {verifyFirebaseToken,json} from '../../_lib/auth.js';
+export async function onRequestPost({request,env}){try{const u=await verifyFirebaseToken(request,env);if(!u.claims.admin)return json({error:'Forbidden'},403);const {id,action}=await request.json();if(!/^[\w-]+$/.test(id)||!['publish','reject'].includes(action))return json({error:'Invalid request'},400);
+ const url=`https://firestore.googleapis.com/v1/projects/${env.FIREBASE_PROJECT_ID}/databases/(default)/documents/songs/${id}?updateMask.fieldPaths=status`;const r=await fetch(url,{method:'PATCH',headers:{Authorization:request.headers.get('Authorization'),'Content-Type':'application/json'},body:JSON.stringify({fields:{status:{stringValue:action==='publish'?'published':'rejected'}}})});return json({ok:r.ok},r.ok?200:502);
+}catch(e){return json({error:e.message},401);}}

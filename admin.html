@@ -6,326 +6,383 @@
   <title>BYOMUSIC Admin — Control Room</title>
   <style>
     /* =========================================
-   BYOMUSIC — Global & Admin Theme (styles.css)
-   ========================================= */
-:root {
-  --bg-dark: #09090d;
-  --bg-surface: rgba(20, 21, 30, 0.72);
-  --bg-input: rgba(0, 0, 0, 0.45);
-  --gold: #f5c542;
-  --gold-glow: rgba(245, 197, 66, 0.25);
-  --text-main: #f4f4f8;
-  --text-muted: #9a9eb2;
-  --border-glass: rgba(255, 255, 255, 0.1);
-  --danger: #d94343;
-  --success: #2ecc71;
-  --radius-lg: 18px;
-  --radius-md: 12px;
-  --radius-sm: 8px;
-}
+       BYOMUSIC — Global & Admin Theme
+       ========================================= */
+    :root {
+      --bg-dark: #09090d;
+      --bg-surface: rgba(20, 21, 30, 0.78);
+      --bg-input: rgba(0, 0, 0, 0.45);
+      --gold: #f5c542;
+      --gold-glow: rgba(245, 197, 66, 0.25);
+      --text-main: #f4f4f8;
+      --text-muted: #9a9eb2;
+      --border-glass: rgba(255, 255, 255, 0.1);
+      --danger: #d94343;
+      --success: #2ecc71;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-  background: radial-gradient(circle at top right, #191627 0%, var(--bg-dark) 55%);
-  color: var(--text-main);
-  min-height: 100vh;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-}
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #191627 0%, var(--bg-dark) 55%);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
 
-/* =========================================
-   Layout & Containers
-   ========================================= */
-.admin-wrap {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 20px 16px 64px;
-}
+    /* =========================================
+       Layout & Containers
+       ========================================= */
+    .admin-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
 
-.admin-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
-  gap: 18px;
-  margin-bottom: 18px;
-}
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
 
-.glass {
-  background: var(--bg-surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--border-glass);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-}
+    .glass {
+      background: var(--bg-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
 
-.admin-panel {
-  padding: 20px;
-  border-radius: var(--radius-lg);
-  margin-bottom: 18px;
-}
+    .admin-panel {
+      padding: 20px;
+      border-radius: var(--radius-lg);
+      margin-bottom: 18px;
+    }
 
-.section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-/* =========================================
-   Typography & Branding
-   ========================================= */
-.brand {
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--text-main);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
+    /* =========================================
+       Typography & Branding
+       ========================================= */
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-main);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
 
-.brand .gold {
-  color: var(--gold);
-}
+    .brand .gold {
+      color: var(--gold);
+    }
 
-.eyebrow {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--gold);
-  text-transform: uppercase;
-  margin-bottom: 6px;
-}
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
 
-h1 {
-  font-size: 1.65rem;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
+    h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
 
-h2 {
-  font-size: 1.15rem;
-  font-weight: 700;
-}
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
 
-.muted {
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
+    .muted {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
 
-code {
-  background: rgba(255, 255, 255, 0.08);
-  padding: 2px 6px;
-  border-radius: 6px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.85em;
-  color: var(--gold);
-}
+    .status-error {
+      color: #ff8080 !important;
+    }
 
-/* =========================================
-   Forms, Inputs & Toggles
-   ========================================= */
-.form-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
+    .status-ok {
+      color: var(--success) !important;
+    }
 
-.form-row {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
-}
+    code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85em;
+      color: var(--gold);
+    }
 
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 0.85rem;
-}
+    /* =========================================
+       Forms, Inputs & Toggles
+       ========================================= */
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
 
-input[type="text"],
-input[type="email"],
-input[type="password"],
-input[type="file"],
-textarea,
-select {
-  width: 100%;
-  padding: 11px 14px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-glass);
-  background: var(--bg-input);
-  color: var(--text-main);
-  font-size: 0.95rem;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
 
-input:focus,
-textarea:focus,
-select:focus {
-  border-color: var(--gold);
-  box-shadow: 0 0 0 3px var(--gold-glow);
-}
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
 
-input[type="file"] {
-  padding: 9px 12px;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="file"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-glass);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
 
-input[type="checkbox"] {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--gold);
-  cursor: pointer;
-}
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
 
-.toggle-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--border-glass);
-}
+    input[type="file"] {
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
 
-.toggle-row:last-child {
-  border-bottom: none;
-}
+    .toggle-input {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
 
-/* =========================================
-   Buttons & Links
-   ========================================= */
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-glass);
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-main);
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.15s, background 0.2s, opacity 0.2s;
-  white-space: nowrap;
-}
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border-glass);
+      flex-wrap: wrap;
+    }
 
-.btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.14);
-}
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
 
-.btn:active:not(:disabled) {
-  transform: scale(0.98);
-}
+    /* =========================================
+       Track Cards (Published & Pending)
+       ========================================= */
+    .track-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border-glass);
+    }
 
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
+    .track-item:last-child {
+      border-bottom: none;
+    }
 
-.btn.primary {
-  background: linear-gradient(135deg, #f5c542, #e0a81e);
-  color: #12100a;
-  border: none;
-  font-weight: 700;
-}
+    .track-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-.btn.primary:hover:not(:disabled) {
-  filter: brightness(1.06);
-}
+    .track-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
 
-.btn.danger {
-  background: rgba(217, 67, 67, 0.2);
-  border-color: rgba(217, 67, 67, 0.45);
-  color: #ff8080;
-}
+    .cover-thumb {
+      width: 48px;
+      height: 48px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-glass);
+      flex-shrink: 0;
+    }
 
-.btn.danger:hover:not(:disabled) {
-  background: var(--danger);
-  color: #fff;
-}
+    audio.preview-audio {
+      width: 100%;
+      height: 38px;
+      border-radius: var(--radius-sm);
+    }
 
-.textbtn {
-  display: inline-block;
-  margin-top: 8px;
-  color: var(--gold);
-  font-weight: 600;
-  font-size: 0.9rem;
-  text-decoration: none;
-}
+    /* =========================================
+       Buttons & Links
+       ========================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-glass);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s, background 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
 
-.textbtn:hover {
-  text-decoration: underline;
-}
+    .btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.14);
+    }
 
-/* =========================================
-   Rankings Table & Badges
-   ========================================= */
-.rank-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 12px;
-  font-size: 0.9rem;
-}
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
 
-.rank-table th,
-.rank-table td {
-  text-align: left;
-  padding: 12px 10px;
-  border-bottom: 1px solid var(--border-glass);
-  vertical-align: middle;
-}
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
 
-.rank-table th {
-  color: var(--text-muted);
-  font-size: 0.78rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
+    .btn.primary {
+      background: linear-gradient(135deg, #f5c542, #e0a81e);
+      color: #12100a;
+      border: none;
+      font-weight: 700;
+    }
 
-.rank-table tr:hover td {
-  background: rgba(255, 255, 255, 0.025);
-}
+    .btn.primary:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
 
-.badge {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  background: var(--gold-glow);
-  color: var(--gold);
-  border: 1px solid rgba(245, 197, 66, 0.35);
-}
+    .btn.danger {
+      background: rgba(217, 67, 67, 0.2);
+      border-color: rgba(217, 67, 67, 0.45);
+      color: #ff8080;
+    }
 
-.hidden {
-  display: none !important;
-}
+    .btn.danger:hover:not(:disabled) {
+      background: var(--danger);
+      color: #fff;
+    }
 
-/* =========================================
-   Mobile Tweaks
-   ========================================= */
-@media (max-width: 600px) {
-  .admin-panel {
-    padding: 16px;
-  }
-  .form-row .btn {
-    width: 100%;
-  }
-}
+    .textbtn {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--gold);
+      font-weight: 600;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+
+    .textbtn:hover {
+      text-decoration: underline;
+    }
+
+    /* =========================================
+       Rankings Table & Badges
+       ========================================= */
+    .rank-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    .rank-table th,
+    .rank-table td {
+      text-align: left;
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--border-glass);
+      vertical-align: middle;
+    }
+
+    .rank-table th {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .rank-table tr:hover td {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      background: var(--gold-glow);
+      color: var(--gold);
+      border: 1px solid rgba(245, 197, 66, 0.35);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================
+       Mobile Tweaks
+       ========================================= */
+    @media (max-width: 600px) {
+      .admin-panel {
+        padding: 16px;
+      }
+      .form-row .btn {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 <body>
@@ -366,15 +423,15 @@ input[type="checkbox"] {
           </label>
           <div class="toggle-row">
             <span>Allow Public Artist Uploads</span>
-            <input id="setAllowUploads" type="checkbox" style="width:auto;">
+            <input id="setAllowUploads" class="toggle-input" type="checkbox">
           </div>
           <div class="toggle-row">
             <span>Enable VIP Mode / Early Access</span>
-            <input id="setVipMode" type="checkbox" style="width:auto;">
+            <input id="setVipMode" class="toggle-input" type="checkbox">
           </div>
           <div class="toggle-row">
             <span>Maintenance Mode (Lock Frontend)</span>
-            <input id="setMaintenance" type="checkbox" style="width:auto;">
+            <input id="setMaintenance" class="toggle-input" type="checkbox">
           </div>
           <p id="settingsStatus" class="muted"></p>
         </div>
@@ -384,7 +441,7 @@ input[type="checkbox"] {
         <!-- 2. DIRECT MUSIC UPLOAD (R2 BUCKET) -->
         <section class="admin-panel glass">
           <h2>Upload Music (Direct to R2)</h2>
-          <p class="muted">Publishes directly to <code>byomusic_bucket</code> and live catalog.</p>
+          <p class="muted">Publishes directly to <code>byomusic</code> and live catalog.</p>
           <form id="musicUploadForm" class="form-stack" style="margin-top:12px;">
             <input id="trackTitle" type="text" placeholder="Track Title" required>
             <input id="trackArtist" type="text" placeholder="Artist Name" required>
@@ -396,10 +453,10 @@ input[type="checkbox"] {
               <option value="R&B">R&B / Soul</option>
               <option value="Gospel">Gospel</option>
             </select>
-            <label class="muted">Audio File (MP3 / WAV)
+            <label class="muted">Audio File (MP3 / WAV / M4A — max 45 MB)
               <input id="audioFile" type="file" accept="audio/*" required>
             </label>
-            <label class="muted">Cover Art (JPG / PNG)
+            <label class="muted">Cover Art (JPG / PNG / WebP — max 5 MB)
               <input id="coverFile" type="file" accept="image/*" required>
             </label>
             <button type="submit" id="uploadBtn" class="btn primary">Upload & Publish Track</button>
@@ -427,12 +484,23 @@ input[type="checkbox"] {
         </section>
       </div>
 
-      <!-- 4. ALL USERS & RANKINGS -->
+      <!-- 4. PUBLISHED TRACKS (VIEW, PLAY, DOWNLOAD, DELETE) -->
       <section class="admin-panel glass">
         <div class="section-head">
-          <h2>All Users & Rankings</h2>
+          <h2>Published tracks (Live catalog)</h2>
+          <button id="refreshPublished" class="btn">Refresh</button>
+        </div>
+        <p id="publishedStatus" class="muted" style="margin-top:8px;"></p>
+        <div id="publishedList" class="muted" style="margin-top:10px;">Loading published tracks...</div>
+      </section>
+
+      <!-- 5. ALL USERS & RANKINGS -->
+      <section class="admin-panel glass">
+        <div class="section-head">
+          <h2>All Users & Rankings (Top 50)</h2>
           <button id="refreshUsers" class="btn">Refresh Rankings</button>
         </div>
+        <p id="usersStatus" class="muted" style="margin-top:8px;"></p>
         <div style="overflow-x:auto;">
           <table class="rank-table">
             <thead>
@@ -452,16 +520,17 @@ input[type="checkbox"] {
         </div>
       </section>
 
-      <!-- 5. PENDING RELEASES -->
+      <!-- 6. PENDING RELEASES -->
       <section class="admin-panel glass">
         <div class="section-head">
           <h2>Pending releases</h2>
           <button id="refresh" class="btn">Refresh</button>
         </div>
+        <p id="pendingStatus" class="muted" style="margin-top:8px;"></p>
         <div id="pending" class="muted" style="margin-top:10px;">Loading submissions...</div>
       </section>
 
-      <!-- 6. RADIO STATIONS -->
+      <!-- 7. RADIO STATIONS -->
       <section class="admin-panel glass">
         <h2>Radio stations</h2>
         <p class="muted">Edit <code>radio.json</code> in your repository to publish authorised live streams.</p>
@@ -470,461 +539,723 @@ input[type="checkbox"] {
 
     </div>
   </div>
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import {
-    getFirestore, collection, doc, getDoc, setDoc, getDocs, addDoc, updateDoc, deleteDoc,
-    query, orderBy, where, serverTimestamp
-  } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-  import { firebaseConfig } from "./firebase-config.js";
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, setDoc, getDocs, addDoc, updateDoc, deleteDoc,
+      query, orderBy, where, limit, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { firebaseConfig } from "./firebase-config.js";
 
-  const statusEl = document.getElementById("status");
-  const authPanel = document.getElementById("authPanel");
-  const workspace = document.getElementById("adminWorkspace");
-  const logoutBtn = document.getElementById("logoutBtn");
-  const loginForm = document.getElementById("adminLogin");
-  const loginBtn = loginForm?.querySelector('button[type="submit"]') || document.getElementById("loginBtn");
+    // Leave empty ("") when using same-origin Cloudflare Pages Functions (/api/upload & /api/media/*).
+    // Or set a dedicated Worker URL (no trailing slash), e.g. "https://byomusic-api.your-subdomain.workers.dev"
+    const API_BASE = "";
+    const UPLOAD_ENDPOINT = `${API_BASE}/api/upload`;
+    const MAX_AUDIO_BYTES = 45 * 1024 * 1024; // 45 MB
+    const MAX_COVER_BYTES = 5 * 1024 * 1024;  // 5 MB
 
-  let isCheckingAdmin = false;
-  let hasLoadedWorkspace = false;
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-  function setLoadingRow(tbody, cols, message) {
-    tbody.textContent = "";
-    const tr = document.createElement("tr");
-    const td = document.createElement("td");
-    td.colSpan = cols;
-    td.className = "muted";
-    td.textContent = message;
-    tr.appendChild(td);
-    tbody.appendChild(tr);
-  }
+    const statusEl = document.getElementById("status");
+    const authPanel = document.getElementById("authPanel");
+    const workspace = document.getElementById("adminWorkspace");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const loginForm = document.getElementById("adminLogin");
+    const loginBtn = document.getElementById("loginBtn");
 
-  function showWorkspace() {
-    authPanel.classList.add("hidden");
-    workspace.classList.remove("hidden");
-    logoutBtn.classList.remove("hidden");
-    if (loginBtn) loginBtn.disabled = false;
-  }
+    let isCheckingAdmin = false;
+    let hasLoadedWorkspace = false;
+    let preserveAuthStatusOnce = false;
 
-  function showLogin(message = "") {
-    authPanel.classList.remove("hidden");
-    workspace.classList.add("hidden");
-    logoutBtn.classList.add("hidden");
-    hasLoadedWorkspace = false;
-    if (loginBtn) loginBtn.disabled = false;
-    if (statusEl && message) statusEl.textContent = message;
-  }
+    function setStatus(el, message, type = "") {
+      if (!el) return;
+      el.textContent = message;
+      el.classList.remove("status-error", "status-ok");
+      if (type === "error") el.classList.add("status-error");
+      if (type === "ok") el.classList.add("status-ok");
+    }
 
-  // 1. AUTH & ADMIN CLAIM CHECK (PASSWORD LOGIN KEPT)
-  loginForm.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (loginBtn) loginBtn.disabled = true;
-    statusEl.textContent = "Signing in...";
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-    } catch (err) {
-      statusEl.textContent = "Login failed: " + err.message;
+    function safeUrl(raw) {
+      if (!raw || typeof raw !== "string") return "";
+      const trimmed = raw.trim();
+      if (trimmed.startsWith("/")) return trimmed;
+      try {
+        const parsed = new URL(trimmed);
+        if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+          return parsed.href;
+        }
+      } catch {}
+      return "";
+    }
+
+    function buildDownloadUrl(track) {
+      const explicit = safeUrl(track.downloadUrl);
+      if (explicit) return explicit;
+      const base = safeUrl(track.audioUrl);
+      if (!base) return "";
+      if (base.includes("/api/media/")) {
+        return base.includes("?") ? `${base}&download=1` : `${base}?download=1`;
+      }
+      return base;
+    }
+
+    function encodeKeyPath(key) {
+      return String(key).split("/").filter(Boolean).map(encodeURIComponent).join("/");
+    }
+
+    async function deleteR2ObjectIfPresent(key, idToken) {
+      if (!key) return;
+      const res = await fetch(`${API_BASE}/api/media/${encodeKeyPath(key)}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${idToken}` }
+      });
+      if (!res.ok && res.status !== 404) {
+        const msg = await res.text().catch(() => "");
+        throw new Error(`R2 delete failed (${res.status}): ${msg.slice(0, 120)}`);
+      }
+    }
+
+    function setLoadingRow(tbody, cols, message) {
+      tbody.textContent = "";
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = cols;
+      td.className = "muted";
+      td.textContent = message;
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    }
+
+    function showWorkspace() {
+      authPanel.classList.add("hidden");
+      workspace.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
       if (loginBtn) loginBtn.disabled = false;
     }
-  });
 
-  logoutBtn.addEventListener("click", async () => {
-    logoutBtn.disabled = true;
-    try {
-      await signOut(auth);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      logoutBtn.disabled = false;
-    }
-  });
-
-  onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-      showLogin();
-      return;
+    function showLogin(message = "", isError = false) {
+      authPanel.classList.remove("hidden");
+      workspace.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+      hasLoadedWorkspace = false;
+      if (loginBtn) loginBtn.disabled = false;
+      if (message) {
+        setStatus(statusEl, message, isError ? "error" : "");
+      } else if (!preserveAuthStatusOnce) {
+        setStatus(statusEl, "");
+      }
+      preserveAuthStatusOnce = false;
     }
 
-    if (isCheckingAdmin) return;
-    isCheckingAdmin = true;
+    // 1. AUTH & ADMIN CLAIM CHECK
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (loginBtn) loginBtn.disabled = true;
+      setStatus(statusEl, "Signing in...");
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        setStatus(statusEl, "Login failed: " + err.message, "error");
+        if (loginBtn) loginBtn.disabled = false;
+      }
+    });
 
-    try {
-      const tokenResult = await user.getIdTokenResult(true);
-
-      if (!tokenResult.claims.admin) {
+    logoutBtn.addEventListener("click", async () => {
+      logoutBtn.disabled = true;
+      try {
         await signOut(auth);
-        showLogin("Access denied: Account lacks admin: true custom claim.");
+      } catch (err) {
+        console.error(err);
+      } finally {
+        logoutBtn.disabled = false;
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) {
+        showLogin();
         return;
       }
 
-      statusEl.textContent = "";
-      showWorkspace();
+      if (isCheckingAdmin) return;
+      isCheckingAdmin = true;
 
-      if (!hasLoadedWorkspace) {
-        hasLoadedWorkspace = true;
-        await Promise.allSettled([
-          loadSettings(),
-          loadUserRankings(),
-          loadUpdates(),
-          loadPendingReleases()
-        ]);
-      }
-    } catch (err) {
-      console.error("Admin check failed:", err);
-      showLogin("Session check failed: " + err.message);
-    } finally {
-      isCheckingAdmin = false;
-    }
-  });
+      try {
+        const tokenResult = await user.getIdTokenResult(true);
 
-  // 2. HOMEPAGE & PLATFORM SETTINGS
-  async function loadSettings() {
-    const settingsStatus = document.getElementById("settingsStatus");
-    try {
-      const snap = await getDoc(doc(db, "settings", "global"));
-      if (snap.exists()) {
-        const data = snap.data();
-        document.getElementById("setHeroTitle").value = data.heroTitle || "";
-        document.getElementById("setFeaturedTrack").value = data.featuredTrackId || "";
-        document.getElementById("setAllowUploads").checked = data.allowUploads ?? true;
-        document.getElementById("setVipMode").checked = data.vipMode ?? false;
-        document.getElementById("setMaintenance").checked = data.maintenanceMode ?? false;
-      }
-    } catch (err) {
-      console.error("Settings load error:", err);
-      if (settingsStatus) settingsStatus.textContent = "Failed to load settings: " + err.message;
-    }
-  }
-
-  document.getElementById("saveSettingsBtn").addEventListener("click", async (e) => {
-    const btn = e.currentTarget;
-    const settingsStatus = document.getElementById("settingsStatus");
-    btn.disabled = true;
-    settingsStatus.textContent = "Saving settings...";
-    try {
-      await setDoc(doc(db, "settings", "global"), {
-        heroTitle: document.getElementById("setHeroTitle").value.trim(),
-        featuredTrackId: document.getElementById("setFeaturedTrack").value.trim(),
-        allowUploads: document.getElementById("setAllowUploads").checked,
-        vipMode: document.getElementById("setVipMode").checked,
-        maintenanceMode: document.getElementById("setMaintenance").checked,
-        updatedAt: serverTimestamp()
-      }, { merge: true });
-      settingsStatus.textContent = "Settings saved!";
-    } catch (err) {
-      settingsStatus.textContent = "Error: " + err.message;
-    } finally {
-      btn.disabled = false;
-    }
-  });
-
-  // 3. DIRECT MUSIC UPLOAD (R2 BUCKET + FIRESTORE)
-  document.getElementById("musicUploadForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const uploadStatus = document.getElementById("uploadStatus");
-    const uploadBtn = document.getElementById("uploadBtn");
-    const audioInput = document.getElementById("audioFile");
-    const coverInput = document.getElementById("coverFile");
-
-    if (!auth.currentUser) {
-      uploadStatus.textContent = "Not signed in. Please sign in again.";
-      return;
-    }
-
-    if (!audioInput.files?.[0] || !coverInput.files?.[0]) {
-      uploadStatus.textContent = "Please select both an audio file and cover art.";
-      return;
-    }
-
-    uploadBtn.disabled = true;
-    uploadStatus.textContent = "Uploading audio & cover to Cloudflare R2...";
-
-    try {
-      const token = await auth.currentUser.getIdToken();
-      const title = document.getElementById("trackTitle").value.trim();
-      const artist = document.getElementById("trackArtist").value.trim();
-      const genre = document.getElementById("trackGenre").value;
-
-      const formData = new FormData();
-      formData.append("title", title);
-      formData.append("artist", artist);
-      formData.append("genre", genre);
-      formData.append("audio", audioInput.files[0]);
-      formData.append("cover", coverInput.files[0]);
-
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-        body: formData
-      });
-
-      const text = await res.text();
-      let result = {};
-      try { result = text ? JSON.parse(text) : {}; } catch { result = { error: text }; }
-
-      if (!res.ok) throw new Error(result.error || result.message || text || `Upload failed (${res.status})`);
-      if (!result.audioUrl || !result.coverUrl) throw new Error("Upload succeeded but server did not return audioUrl / coverUrl.");
-
-      await addDoc(collection(db, "tracks"), {
-        title,
-        artist,
-        genre,
-        audioUrl: result.audioUrl,
-        coverUrl: result.coverUrl,
-        status: "approved",
-        plays: 0,
-        likes: 0,
-        uploadedBy: auth.currentUser.uid,
-        createdAt: serverTimestamp()
-      });
-
-      uploadStatus.textContent = "Track uploaded & published live!";
-      form.reset();
-    } catch (err) {
-      uploadStatus.textContent = "Upload failed: " + err.message;
-    } finally {
-      uploadBtn.disabled = false;
-    }
-  });
-
-  // 4. ADD PLATFORM UPDATES
-  document.getElementById("updateForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const updateStatus = document.getElementById("updateStatus");
-    const updateBtn = document.getElementById("updateBtn") || form.querySelector('button[type="submit"]');
-    if (updateBtn) updateBtn.disabled = true;
-    updateStatus.textContent = "Publishing update...";
-    try {
-      await addDoc(collection(db, "updates"), {
-        title: document.getElementById("updateTitle").value.trim(),
-        tag: document.getElementById("updateTag").value,
-        body: document.getElementById("updateBody").value.trim(),
-        createdAt: serverTimestamp()
-      });
-      updateStatus.textContent = "Update published!";
-      form.reset();
-      await loadUpdates();
-    } catch (err) {
-      updateStatus.textContent = "Error: " + err.message;
-    } finally {
-      if (updateBtn) updateBtn.disabled = false;
-    }
-  });
-
-  async function loadUpdates() {
-    const list = document.getElementById("updatesList");
-    const updateStatus = document.getElementById("updateStatus");
-    list.textContent = "";
-    try {
-      const snap = await getDocs(query(collection(db, "updates"), orderBy("createdAt", "desc")));
-      if (snap.empty) {
-        const p = document.createElement("p");
-        p.className = "muted";
-        p.textContent = "No updates yet.";
-        list.appendChild(p);
-        return;
-      }
-      snap.forEach((docSnap) => {
-        const u = docSnap.data();
-        const div = document.createElement("div");
-        div.className = "toggle-row";
-
-        const content = document.createElement("div");
-        const badge = document.createElement("span");
-        badge.className = "badge";
-        badge.textContent = u.tag || "UPDATE";
-
-        const strong = document.createElement("strong");
-        strong.textContent = " " + (u.title || "");
-
-        const body = document.createElement("div");
-        body.className = "muted";
-        body.textContent = u.body || "";
-
-        content.append(badge, strong, body);
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "btn danger";
-        delBtn.textContent = "Delete";
-        delBtn.addEventListener("click", async () => {
-          delBtn.disabled = true;
-          try {
-            await deleteDoc(doc(db, "updates", docSnap.id));
-            await loadUpdates();
-          } catch (err) {
-            if (updateStatus) updateStatus.textContent = "Delete failed: " + err.message;
-            delBtn.disabled = false;
-          }
-        });
-
-        div.append(content, delBtn);
-        list.appendChild(div);
-      });
-    } catch (err) {
-      const p = document.createElement("p");
-      p.className = "muted";
-      p.textContent = "Error loading updates: " + err.message;
-      list.appendChild(p);
-    }
-  }
-
-  // 5. ALL USERS & RANKINGS
-  document.getElementById("refreshUsers").addEventListener("click", loadUserRankings);
-
-  async function loadUserRankings() {
-    const tbody = document.getElementById("usersTableBody");
-    setLoadingRow(tbody, 6, "Loading rankings...");
-    try {
-      const snap = await getDocs(collection(db, "users"));
-      const users = [];
-      snap.forEach((d) => users.push({ id: d.id, ...d.data() }));
-
-      users.sort((a, b) => (b.points ?? b.plays ?? 0) - (a.points ?? a.plays ?? 0));
-
-      if (users.length === 0) {
-        setLoadingRow(tbody, 6, "No users found.");
-        return;
-      }
-
-      tbody.textContent = "";
-      users.forEach((u, idx) => {
-        const score = u.points ?? u.plays ?? 0;
-        const isVip = Boolean(u.isVip);
-        const tr = document.createElement("tr");
-
-        const rankTd = document.createElement("td");
-        const rankStrong = document.createElement("strong");
-        rankStrong.textContent = `#${idx + 1}`;
-        rankTd.appendChild(rankStrong);
-
-        const nameTd = document.createElement("td");
-        nameTd.textContent = u.displayName || u.name || "User";
-
-        const emailTd = document.createElement("td");
-        emailTd.className = "muted";
-        emailTd.textContent = u.email || u.id;
-
-        const scoreTd = document.createElement("td");
-        scoreTd.textContent = String(score);
-
-        const statusTd = document.createElement("td");
-        if (isVip) {
-          const badge = document.createElement("span");
-          badge.className = "badge";
-          badge.textContent = "VIP";
-          statusTd.appendChild(badge);
-        } else {
-          const span = document.createElement("span");
-          span.className = "muted";
-          span.textContent = "Standard";
-          statusTd.appendChild(span);
+        if (!tokenResult.claims.admin) {
+          preserveAuthStatusOnce = true;
+          showLogin("Access denied: Account lacks admin: true custom claim.", true);
+          await signOut(auth);
+          return;
         }
 
-        const actionTd = document.createElement("td");
-        const toggleBtn = document.createElement("button");
-        toggleBtn.className = "btn";
-        toggleBtn.textContent = isVip ? "Revoke VIP" : "Grant VIP";
-        toggleBtn.addEventListener("click", async () => {
-          toggleBtn.disabled = true;
-          try {
-            await updateDoc(doc(db, "users", u.id), { isVip: !isVip });
-            await loadUserRankings();
-          } catch (err) {
-            console.error("Failed to update VIP:", err);
-            toggleBtn.disabled = false;
+        setStatus(statusEl, "");
+        showWorkspace();
+
+        if (!hasLoadedWorkspace) {
+          hasLoadedWorkspace = true;
+          await Promise.allSettled([
+            loadSettings(),
+            loadPublishedTracks(),
+            loadUserRankings(),
+            loadUpdates(),
+            loadPendingReleases()
+          ]);
+        }
+      } catch (err) {
+        console.error("Admin check failed:", err);
+        showLogin("Session check failed: " + err.message, true);
+      } finally {
+        isCheckingAdmin = false;
+      }
+    });
+
+    // 2. HOMEPAGE & PLATFORM SETTINGS
+    async function loadSettings() {
+      const settingsStatus = document.getElementById("settingsStatus");
+      try {
+        const snap = await getDoc(doc(db, "settings", "global"));
+        if (snap.exists()) {
+          const data = snap.data();
+          document.getElementById("setHeroTitle").value = data.heroTitle || "";
+          document.getElementById("setFeaturedTrack").value = data.featuredTrackId || "";
+          document.getElementById("setAllowUploads").checked = data.allowUploads ?? true;
+          document.getElementById("setVipMode").checked = data.vipMode ?? false;
+          document.getElementById("setMaintenance").checked = data.maintenanceMode ?? false;
+          if (data.updatedAt?.toDate) {
+            setStatus(settingsStatus, "Last updated: " + data.updatedAt.toDate().toLocaleString());
           }
-        });
-        actionTd.appendChild(toggleBtn);
-
-        tr.append(rankTd, nameTd, emailTd, scoreTd, statusTd, actionTd);
-        tbody.appendChild(tr);
-      });
-    } catch (err) {
-      setLoadingRow(tbody, 6, "Error loading users: " + err.message);
+        }
+      } catch (err) {
+        console.error("Settings load error:", err);
+        setStatus(settingsStatus, "Failed to load settings: " + err.message, "error");
+      }
     }
-  }
 
-  // 6. PENDING RELEASES MODERATION
-  document.getElementById("refresh").addEventListener("click", loadPendingReleases);
+    document.getElementById("saveSettingsBtn").addEventListener("click", async (e) => {
+      const btn = e.currentTarget;
+      const settingsStatus = document.getElementById("settingsStatus");
+      const heroTitle = document.getElementById("setHeroTitle").value.trim();
 
-  async function loadPendingReleases() {
-    const pendingEl = document.getElementById("pending");
-    pendingEl.textContent = "Loading submissions...";
-    try {
-      const q = query(collection(db, "tracks"), where("status", "==", "pending"));
-      const snap = await getDocs(q);
-      if (snap.empty) {
-        pendingEl.textContent = "No pending releases right now.";
+      if (!heroTitle) {
+        setStatus(settingsStatus, "Hero Banner Headline cannot be empty.", "error");
         return;
       }
-      pendingEl.textContent = "";
-      snap.forEach((docSnap) => {
-        const t = docSnap.data();
-        const row = document.createElement("div");
-        row.className = "toggle-row";
 
-        const info = document.createElement("div");
-        const titleStrong = document.createElement("strong");
-        titleStrong.textContent = t.title || "Untitled";
-        const artistText = document.createTextNode(` — ${t.artist || "Unknown"} `);
-        const genreBadge = document.createElement("span");
-        genreBadge.className = "badge";
-        genreBadge.textContent = t.genre || "Music";
-        info.append(titleStrong, artistText, genreBadge);
+      btn.disabled = true;
+      setStatus(settingsStatus, "Saving settings...");
+      try {
+        await setDoc(doc(db, "settings", "global"), {
+          heroTitle,
+          featuredTrackId: document.getElementById("setFeaturedTrack").value.trim(),
+          allowUploads: document.getElementById("setAllowUploads").checked,
+          vipMode: document.getElementById("setVipMode").checked,
+          maintenanceMode: document.getElementById("setMaintenance").checked,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+        setStatus(settingsStatus, "Settings saved at " + new Date().toLocaleTimeString(), "ok");
+      } catch (err) {
+        setStatus(settingsStatus, "Error: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
-        const actions = document.createElement("div");
-        actions.className = "form-row";
+    // 3. DIRECT MUSIC UPLOAD (R2 BUCKET + FIRESTORE)
+    document.getElementById("musicUploadForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const uploadStatus = document.getElementById("uploadStatus");
+      const uploadBtn = document.getElementById("uploadBtn");
+      const audioFile = document.getElementById("audioFile").files?.[0];
+      const coverFile = document.getElementById("coverFile").files?.[0];
 
-        const approveBtn = document.createElement("button");
-        approveBtn.className = "btn primary approve";
-        approveBtn.textContent = "Approve";
-        approveBtn.addEventListener("click", async () => {
-          approveBtn.disabled = true;
-          rejectBtn.disabled = true;
-          try {
-            await updateDoc(doc(db, "tracks", docSnap.id), { status: "approved" });
-            await loadPendingReleases();
-          } catch (err) {
-            pendingEl.textContent = "Approve failed: " + err.message;
-            approveBtn.disabled = false;
-            rejectBtn.disabled = false;
-          }
+      if (!auth.currentUser) {
+        setStatus(uploadStatus, "Not signed in. Please sign in again.", "error");
+        return;
+      }
+
+      if (!audioFile || !coverFile) {
+        setStatus(uploadStatus, "Please select both an audio file and cover art.", "error");
+        return;
+      }
+
+      if (audioFile.size > MAX_AUDIO_BYTES) {
+        setStatus(uploadStatus, "Audio file exceeds 45 MB limit. Compress to MP3/M4A or use presigned uploads.", "error");
+        return;
+      }
+
+      if (coverFile.size > MAX_COVER_BYTES) {
+        setStatus(uploadStatus, "Cover art exceeds 5 MB limit.", "error");
+        return;
+      }
+
+      uploadBtn.disabled = true;
+      setStatus(uploadStatus, "Uploading audio & cover to Cloudflare R2 (byomusic)...");
+
+      let uploadedResult = null;
+
+      try {
+        const token = await auth.currentUser.getIdToken();
+        const title = document.getElementById("trackTitle").value.trim();
+        const artist = document.getElementById("trackArtist").value.trim();
+        const genre = document.getElementById("trackGenre").value;
+
+        const formData = new FormData();
+        formData.append("title", title);
+        formData.append("artist", artist);
+        formData.append("genre", genre);
+        formData.append("audio", audioFile);
+        formData.append("cover", coverFile);
+
+        const res = await fetch(UPLOAD_ENDPOINT, {
+          method: "POST",
+          headers: { Authorization: `Bearer ${token}` },
+          body: formData
         });
 
-        const rejectBtn = document.createElement("button");
-        rejectBtn.className = "btn danger reject";
-        rejectBtn.textContent = "Reject";
-        rejectBtn.addEventListener("click", async () => {
-          approveBtn.disabled = true;
-          rejectBtn.disabled = true;
-          try {
-            await deleteDoc(doc(db, "tracks", docSnap.id));
-            await loadPendingReleases();
-          } catch (err) {
-            pendingEl.textContent = "Reject failed: " + err.message;
-            approveBtn.disabled = false;
-            rejectBtn.disabled = false;
+        const contentType = res.headers.get("content-type") || "";
+        const text = await res.text();
+
+        if (contentType.includes("text/html") || text.trimStart().startsWith("<!")) {
+          throw new Error(
+            `Upload route returned HTML (HTTP ${res.status}). Deploy functions/api/upload.js on Cloudflare Pages and bind BYOMUSIC_BUCKET to "byomusic".`
+          );
+        }
+
+        let result = {};
+        try {
+          result = text ? JSON.parse(text) : {};
+        } catch {
+          result = { error: text.slice(0, 180) };
+        }
+
+        if (!res.ok) {
+          if (res.status === 413) {
+            throw new Error("File is too large for the Worker/Pages upload limit (HTTP 413).");
           }
+          if (res.status === 404 || res.status === 405) {
+            throw new Error(`Upload endpoint not configured (HTTP ${res.status}). Check functions/api/upload.js.`);
+          }
+          throw new Error(result.error || result.message || `Upload failed (HTTP ${res.status})`);
+        }
+
+        if (!result.audioUrl || !result.coverUrl) {
+          throw new Error("Upload succeeded, but server did not return audioUrl and coverUrl.");
+        }
+
+        uploadedResult = result;
+
+        await addDoc(collection(db, "tracks"), {
+          title,
+          artist,
+          genre,
+          audioUrl: result.audioUrl,
+          downloadUrl: result.downloadUrl || buildDownloadUrl(result),
+          coverUrl: result.coverUrl,
+          audioKey: result.audioKey || null,
+          coverKey: result.coverKey || null,
+          status: "approved",
+          plays: 0,
+          likes: 0,
+          uploadedBy: auth.currentUser.uid,
+          createdAt: serverTimestamp()
         });
 
-        actions.append(approveBtn, rejectBtn);
-        row.append(info, actions);
-        pendingEl.appendChild(row);
-      });
-    } catch (err) {
-      pendingEl.textContent = "Error: " + err.message;
+        setStatus(uploadStatus, `Uploaded "${title}" and published live!`, "ok");
+        form.reset();
+        await loadPublishedTracks();
+      } catch (err) {
+        if (uploadedResult?.audioUrl) {
+          setStatus(
+            uploadStatus,
+            "Files uploaded to R2, but Firestore save failed: " + err.message + " (Check R2 bucket for orphaned files.)",
+            "error"
+          );
+        } else {
+          setStatus(uploadStatus, "Upload failed: " + err.message, "error");
+        }
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    // 4. ADD PLATFORM UPDATES
+    document.getElementById("updateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.currentTarget;
+      const updateStatus = document.getElementById("updateStatus");
+      const updateBtn = document.getElementById("updateBtn");
+      if (updateBtn) updateBtn.disabled = true;
+      setStatus(updateStatus, "Publishing update...");
+      try {
+        await addDoc(collection(db, "updates"), {
+          title: document.getElementById("updateTitle").value.trim(),
+          tag: document.getElementById("updateTag").value,
+          body: document.getElementById("updateBody").value.trim(),
+          createdAt: serverTimestamp()
+        });
+        setStatus(updateStatus, "Update published!", "ok");
+        form.reset();
+        await loadUpdates();
+      } catch (err) {
+        setStatus(updateStatus, "Error: " + err.message, "error");
+      } finally {
+        if (updateBtn) updateBtn.disabled = false;
+      }
+    });
+
+    async function loadUpdates() {
+      const list = document.getElementById("updatesList");
+      const updateStatus = document.getElementById("updateStatus");
+      list.textContent = "";
+      try {
+        const snap = await getDocs(query(collection(db, "updates"), orderBy("createdAt", "desc"), limit(20)));
+        if (snap.empty) {
+          const p = document.createElement("p");
+          p.className = "muted";
+          p.textContent = "No updates yet.";
+          list.appendChild(p);
+          return;
+        }
+        snap.forEach((docSnap) => {
+          const u = docSnap.data();
+          const div = document.createElement("div");
+          div.className = "toggle-row";
+
+          const content = document.createElement("div");
+          const badge = document.createElement("span");
+          badge.className = "badge";
+          badge.textContent = u.tag || "UPDATE";
+
+          const strong = document.createElement("strong");
+          strong.textContent = " " + (u.title || "");
+
+          const body = document.createElement("div");
+          body.className = "muted";
+          body.textContent = u.body || "";
+
+          content.append(badge, strong, body);
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", async () => {
+            if (!window.confirm(`Delete update "${u.title || "this item"}"?`)) return;
+            delBtn.disabled = true;
+            try {
+              await deleteDoc(doc(db, "updates", docSnap.id));
+              setStatus(updateStatus, "Update deleted.", "ok");
+              await loadUpdates();
+            } catch (err) {
+              setStatus(updateStatus, "Delete failed: " + err.message, "error");
+              delBtn.disabled = false;
+            }
+          });
+
+          div.append(content, delBtn);
+          list.appendChild(div);
+        });
+      } catch (err) {
+        const p = document.createElement("p");
+        p.className = "muted status-error";
+        p.textContent = "Error loading updates: " + err.message;
+        list.appendChild(p);
+      }
     }
-  }
-</script>
 
+    // 5. PUBLISHED TRACKS (VIEW, PLAY, DOWNLOAD, DELETE)
+    document.getElementById("refreshPublished").addEventListener("click", loadPublishedTracks);
+
+    function renderTrackCard(track, id, options) {
+      const row = document.createElement("div");
+      row.className = "track-item";
+
+      const head = document.createElement("div");
+      head.className = "track-head";
+
+      const meta = document.createElement("div");
+      meta.className = "track-meta";
+
+      const coverSrc = safeUrl(track.coverUrl);
+      if (coverSrc) {
+        const img = document.createElement("img");
+        img.src = coverSrc;
+        img.alt = track.title || "Cover art";
+        img.className = "cover-thumb";
+        img.loading = "lazy";
+        meta.appendChild(img);
+      }
+
+      const info = document.createElement("div");
+      const titleStrong = document.createElement("strong");
+      titleStrong.textContent = track.title || "Untitled";
+      const subLine = document.createElement("div");
+      subLine.className = "muted";
+      subLine.textContent = `${track.artist || "Unknown"} · `;
+      const genreBadge = document.createElement("span");
+      genreBadge.className = "badge";
+      genreBadge.textContent = track.genre || "Music";
+      subLine.appendChild(genreBadge);
+      info.append(titleStrong, subLine);
+      meta.appendChild(info);
+
+      const actions = document.createElement("div");
+      actions.className = "form-row";
+
+      const dlHref = buildDownloadUrl(track);
+      if (dlHref) {
+        const dlLink = document.createElement("a");
+        dlLink.href = dlHref;
+        dlLink.download = `${(track.title || "track").replace(/[^\w.-]+/g, "_")}`;
+        dlLink.className = "btn";
+        dlLink.textContent = "Download";
+        actions.appendChild(dlLink);
+      }
+
+      if (options.onApprove) {
+        const approveBtn = document.createElement("button");
+        approveBtn.className = "btn primary";
+        approveBtn.textContent = "Approve";
+        approveBtn.addEventListener("click", () => options.onApprove(approveBtn));
+        actions.appendChild(approveBtn);
+      }
+
+      if (options.onDelete) {
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn danger";
+        delBtn.textContent = options.deleteLabel || "Delete";
+        delBtn.addEventListener("click", () => options.onDelete(delBtn));
+        actions.appendChild(delBtn);
+      }
+
+      head.append(meta, actions);
+      row.appendChild(head);
+
+      const audioSrc = safeUrl(track.audioUrl);
+      if (audioSrc) {
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.src = audioSrc;
+        audio.className = "preview-audio";
+        row.appendChild(audio);
+      }
+
+      return row;
+    }
+
+    async function loadPublishedTracks() {
+      const container = document.getElementById("publishedList");
+      const status = document.getElementById("publishedStatus");
+      setStatus(status, "");
+      container.textContent = "Loading published tracks...";
+      try {
+        const q = query(collection(db, "tracks"), where("status", "==", "approved"), limit(30));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          container.textContent = "No published tracks yet.";
+          return;
+        }
+        const tracks = [];
+        snap.forEach((docSnap) => tracks.push({ id: docSnap.id, ...docSnap.data() }));
+        tracks.sort((a, b) => {
+          const ta = a.createdAt?.toMillis?.() || 0;
+          const tb = b.createdAt?.toMillis?.() || 0;
+          return tb - ta;
+        });
+
+        container.textContent = "";
+        for (const t of tracks) {
+          const card = renderTrackCard(t, t.id, {
+            deleteLabel: "Delete",
+            onDelete: async (btn) => {
+              if (!window.confirm(`Delete "${t.title || "this track"}" from Firestore and R2?`)) return;
+              btn.disabled = true;
+              try {
+                const idToken = await auth.currentUser.getIdToken();
+                let r2Warning = "";
+                try {
+                  await Promise.all([
+                    deleteR2ObjectIfPresent(t.audioKey, idToken),
+                    deleteR2ObjectIfPresent(t.coverKey, idToken)
+                  ]);
+                } catch (r2Err) {
+                  r2Warning = ` (${r2Err.message})`;
+                }
+                await deleteDoc(doc(db, "tracks", t.id));
+                setStatus(
+                  status,
+                  `Deleted "${t.title || "track"}"${r2Warning}.`,
+                  r2Warning ? "error" : "ok"
+                );
+                await loadPublishedTracks();
+              } catch (err) {
+                setStatus(status, "Delete failed: " + err.message, "error");
+                btn.disabled = false;
+              }
+            }
+          });
+          container.appendChild(card);
+        }
+      } catch (err) {
+        container.textContent = "";
+        setStatus(status, "Error loading published tracks: " + err.message, "error");
+      }
+    }
+
+    // 6. ALL USERS & RANKINGS
+    document.getElementById("refreshUsers").addEventListener("click", loadUserRankings);
+
+    async function loadUserRankings() {
+      const tbody = document.getElementById("usersTableBody");
+      const usersStatus = document.getElementById("usersStatus");
+      setStatus(usersStatus, "");
+      setLoadingRow(tbody, 6, "Loading rankings...");
+      try {
+        const snap = await getDocs(query(collection(db, "users"), limit(50)));
+        const users = [];
+        snap.forEach((d) => users.push({ id: d.id, ...d.data() }));
+
+        users.sort((a, b) => (b.points ?? b.plays ?? 0) - (a.points ?? a.plays ?? 0));
+
+        if (users.length === 0) {
+          setLoadingRow(tbody, 6, "No users found.");
+          return;
+        }
+
+        tbody.textContent = "";
+        users.forEach((u, idx) => {
+          const score = u.points ?? u.plays ?? 0;
+          const isVip = Boolean(u.isVip);
+          const tr = document.createElement("tr");
+
+          const rankTd = document.createElement("td");
+          const rankStrong = document.createElement("strong");
+          rankStrong.textContent = `#${idx + 1}`;
+          rankTd.appendChild(rankStrong);
+
+          const nameTd = document.createElement("td");
+          nameTd.textContent = u.displayName || u.name || "User";
+
+          const emailTd = document.createElement("td");
+          emailTd.className = "muted";
+          emailTd.textContent = u.email || u.id;
+
+          const scoreTd = document.createElement("td");
+          scoreTd.textContent = String(score);
+
+          const statusTd = document.createElement("td");
+          if (isVip) {
+            const badge = document.createElement("span");
+            badge.className = "badge";
+            badge.textContent = "VIP";
+            statusTd.appendChild(badge);
+          } else {
+            const span = document.createElement("span");
+            span.className = "muted";
+            span.textContent = "Standard";
+            statusTd.appendChild(span);
+          }
+
+          const actionTd = document.createElement("td");
+          const toggleBtn = document.createElement("button");
+          toggleBtn.className = "btn";
+          toggleBtn.textContent = isVip ? "Revoke VIP" : "Grant VIP";
+          toggleBtn.addEventListener("click", async () => {
+            toggleBtn.disabled = true;
+            setStatus(usersStatus, "");
+            try {
+              await updateDoc(doc(db, "users", u.id), { isVip: !isVip });
+              setStatus(
+                usersStatus,
+                `${!isVip ? "Granted" : "Revoked"} VIP for ${u.displayName || u.email || u.id}.`,
+                "ok"
+              );
+              await loadUserRankings();
+            } catch (err) {
+              console.error("Failed to update VIP:", err);
+              setStatus(usersStatus, "Failed to update VIP: " + err.message, "error");
+              toggleBtn.disabled = false;
+            }
+          });
+          actionTd.appendChild(toggleBtn);
+
+          tr.append(rankTd, nameTd, emailTd, scoreTd, statusTd, actionTd);
+          tbody.appendChild(tr);
+        });
+      } catch (err) {
+        setLoadingRow(tbody, 6, "Error loading users: " + err.message);
+      }
+    }
+
+    // 7. PENDING RELEASES MODERATION
+    document.getElementById("refresh").addEventListener("click", loadPendingReleases);
+
+    async function loadPendingReleases() {
+      const pendingEl = document.getElementById("pending");
+      const pendingStatus = document.getElementById("pendingStatus");
+      setStatus(pendingStatus, "");
+      pendingEl.textContent = "Loading submissions...";
+      try {
+        const q = query(collection(db, "tracks"), where("status", "==", "pending"), limit(30));
+        const snap = await getDocs(q);
+        if (snap.empty) {
+          pendingEl.textContent = "No pending releases right now.";
+          return;
+        }
+        pendingEl.textContent = "";
+        snap.forEach((docSnap) => {
+          const t = docSnap.data();
+          const card = renderTrackCard(t, docSnap.id, {
+            deleteLabel: "Reject",
+            onApprove: async (btn) => {
+              btn.disabled = true;
+              try {
+                await updateDoc(doc(db, "tracks", docSnap.id), {
+                  status: "approved",
+                  approvedAt: serverTimestamp(),
+                  approvedBy: auth.currentUser?.uid || null
+                });
+                setStatus(pendingStatus, `Approved "${t.title || "track"}".`, "ok");
+                await Promise.allSettled([loadPendingReleases(), loadPublishedTracks()]);
+              } catch (err) {
+                setStatus(pendingStatus, "Approve failed: " + err.message, "error");
+                btn.disabled = false;
+              }
+            },
+            onDelete: async (btn) => {
+              if (!window.confirm(`Reject and delete "${t.title || "this track"}"?`)) return;
+              btn.disabled = true;
+              try {
+                const idToken = await auth.currentUser.getIdToken();
+                await Promise.allSettled([
+                  deleteR2ObjectIfPresent(t.audioKey, idToken),
+                  deleteR2ObjectIfPresent(t.coverKey, idToken)
+                ]);
+                await deleteDoc(doc(db, "tracks", docSnap.id));
+                setStatus(pendingStatus, `Rejected and removed "${t.title || "track"}".`, "ok");
+                await loadPendingReleases();
+              } catch (err) {
+                setStatus(pendingStatus, "Reject failed: " + err.message, "error");
+                btn.disabled = false;
+              }
+            }
+          });
+          pendingEl.appendChild(card);
+        });
+      } catch (err) {
+        pendingEl.textContent = "";
+        setStatus(pendingStatus, "Error loading pending releases: " + err.message, "error");
+      }
+    }
+  </script>
 </body>
 </html>
